@@ -81,7 +81,7 @@ ui <- page_sidebar(
                 ",
 
                 card_header(
-                    "📈 Statistics Lab"
+                    "📈 PWS Explorer"
                 ),
 
                 p(
@@ -90,7 +90,7 @@ ui <- page_sidebar(
 
                 actionButton(
                     "lab",
-                    "Stats Lab",
+                    "PWS Explorer",
                     class="btn-primary"
                 )
             ),
@@ -196,7 +196,7 @@ server <- function(input, output, session) {
 
 
     observeEvent(input$lab, {
-        pws:::safe_launch("stats_lab")
+        pws:::safe_launch("pws_explorer")
     })
 
 

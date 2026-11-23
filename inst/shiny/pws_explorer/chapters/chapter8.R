@@ -1477,7 +1477,7 @@ chapter8_ui <- function(id) {
 
         id = id,
 
-        title = "🕸 Module 8: Simulation",
+        title = "🕸 Module 8: Complexity",
 
         sidebar = sidebar_controls,
 

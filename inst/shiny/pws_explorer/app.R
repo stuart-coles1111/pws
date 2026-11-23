@@ -1,5 +1,5 @@
 # =========================================================
-# Statistics Lab (pws)
+# PWS Explorer (pws)
 # =========================================================
 
 suppressPackageStartupMessages({

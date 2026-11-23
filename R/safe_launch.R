@@ -11,6 +11,6 @@ safe_launch <- function(app_name) {
             "Opening console menu instead.\n"
         )
 
-        stats_lab()
+        pws_lab()
     })
 }

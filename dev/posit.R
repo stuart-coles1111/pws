@@ -2,12 +2,12 @@ detach("package:pws", unload = TRUE)
 remotes::install_github("stuart-coles1111/pws",force=TRUE)
 
 rsconnect::deployApp(
-    appDir = "inst/posit/stats_lab_hub",
+    appDir = "inst/posit/pws_apps_hub",
     appName = "hub_app"
 )
 
 rsconnect::deployApp(
-    appDir = "inst/shiny/stats_lab",
+    appDir = "inst/shiny/pws_explorer",
     appName = "stats_lab"
 )
 

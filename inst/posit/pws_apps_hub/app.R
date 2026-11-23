@@ -1,6 +1,6 @@
 library(shiny)
 
-lab_url <- "https://bujx5j-stuart-coles.shinyapps.io/stats_lab"
+explorer_url <- "https://bujx5j-stuart-coles.shinyapps.io/stats_lab"
 chapter1_url <- "https://bujx5j-stuart-coles.shinyapps.io/app-activity-1"
 chapter2_url <- "https://bujx5j-stuart-coles.shinyapps.io/app-activity-2"
 chapter3_url <- "https://bujx5j-stuart-coles.shinyapps.io/app-activity-3"
@@ -81,12 +81,12 @@ ui <- fluidPage(
     div(
         style = "margin-top: 30px;",
 
-        # Lab
+        # PWS Explorer
         div(class = "section-card",
-            tags$h3("Statistics Lab"),
+            tags$h3("PWS Explorer"),
             tags$p("Investigations for Playing With Statistics"),
-            tags$a("▶ Start Lab",
-                   href = lab_url,
+            tags$a("▶ Start PWS Explorer",
+                   href = explorer_url,
                    target = "_blank",
                    class = "button-link",
                    style = "background:#2C7FB8;"

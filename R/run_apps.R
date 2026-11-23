@@ -1,8 +1,13 @@
-run_lab <- function() {
+run_pws_explorer <- function() {
     shiny::runApp(
-        system.file("shiny", "stats_lab", package = "pws"),
+        system.file("shiny", "pws_explorer", package = "pws"),
         launch.browser = TRUE
     )
+}
+
+# Legacy internal helper.
+run_lab <- function() {
+    run_pws_explorer()
 }
 
 run_activity1 <- function() {

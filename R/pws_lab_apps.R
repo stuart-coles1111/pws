@@ -1,4 +1,4 @@
-stats_lab_apps <- function() {
+pws_lab_apps <- function() {
 
     c(
         "Activity 1: Picturing Randomness" =
@@ -18,7 +18,7 @@ stats_lab_apps <- function() {
         "Activity 8: A Day at the Races" =
             "app_activity8",
         "PWS Explorer" =
-            "stats_lab",
+            "pws_explorer",
         "Exit" = NA
     )
 

@@ -1,13 +1,18 @@
-#' Launch apps for Playing WIth Statistics
+#' Launch PWS Lab
 #'
-#' Provide menu for launching apps that accompany the book Playing With Statistics
+#' Displays the console menu for the interactive applications accompanying
+#' *Playing With Statistics*, including PWS Explorer and the eight activities.
 #'
-#'
+#' @return Invisibly returns `NULL` on exit.
 #' @export
+#' @examples
+#' \dontrun{
+#' pws_lab()
+#' }
 
-stats_lab <- function() {
+pws_lab <- function() {
 
-    apps <- stats_lab_apps()
+    apps <- pws_lab_apps()
 
     repeat {
 
@@ -15,19 +20,19 @@ stats_lab <- function() {
 
         cat(
             crayon::bold$blue(
-                "=========================================\n"
+                "=========================================================\n"
             )
         )
 
         cat(
             crayon::bold$blue(
-                "           STATISTICS LAB\n"
+                "    PWS LAB - Statistical explorations and activities\n"
             )
         )
 
         cat(
             crayon::bold$blue(
-                "=========================================\n\n"
+                "=========================================================\n\n"
             )
         )
 
@@ -73,4 +78,14 @@ stats_lab <- function() {
 
         shiny::runApp(app_dir)
     }
+}
+
+#' Legacy name for PWS Lab
+#'
+#' `stats_lab()` is retained as a backwards-compatible alias for [pws_lab()].
+#'
+#' @rdname pws_lab
+#' @export
+stats_lab <- function() {
+    pws_lab()
 }
