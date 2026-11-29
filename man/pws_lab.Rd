@@ -9,10 +9,17 @@ pws_lab()
 
 stats_lab()
 }
+\value{
+Invisibly returns \code{NULL} on exit.
+}
 \description{
 Displays the console menu for the interactive applications accompanying
 \emph{Playing With Statistics}, including PWS Explorer and the eight activities.
+
+\code{stats_lab()} is retained as a backwards-compatible alias for \code{\link[=pws_lab]{pws_lab()}}.
 }
-\details{
-\code{stats_lab()} remains available as a backwards-compatible alias for \code{pws_lab()}.
+\examples{
+\dontrun{
+pws_lab()
+}
 }

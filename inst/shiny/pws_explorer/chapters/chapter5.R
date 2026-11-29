@@ -61,7 +61,7 @@ chapter5_ui <- function(id) {
         ),
 
         # =================================================
-        # DICE ACTIVITIES
+        # ONE-DICE INFERENCE
         # =================================================
 
         conditionalPanel(
@@ -74,207 +74,136 @@ chapter5_ui <- function(id) {
 
             h5("The One-Dice game"),
 
+            numericInput(
+                ns("n"),
+                "Number of dice rolls",
+                value = 1000,
+                min = 10
+            ),
+
             radioButtons(
-                ns("dice_activity"),
-                "Choose activity:",
+                ns("prob_mode"),
+                "Probability of rolling a six:",
                 choices = c(
-                    "Inference from observed data" = "inference",
-                    "Sampling distribution of the estimator" = "sampling"
+                    "Chosen manually" = "fixed",
+                    "Randomised" = "random"
                 ),
-                selected = "inference"
+                selected = "fixed"
             ),
-
-            # -------------------------------------------------
-            # Observed-data inference
-            # -------------------------------------------------
 
             conditionalPanel(
                 condition = sprintf(
-                    "input['%s'] == 'inference'",
-                    ns("dice_activity")
-                ),
-
-                numericInput(
-                    ns("n"),
-                    "Number of dice rolls",
-                    value = 1000,
-                    min = 10
-                ),
-
-                radioButtons(
-                    ns("prob_mode"),
-                    "Probability of rolling a six:",
-                    choices = c(
-                        "Chosen manually" = "fixed",
-                        "Randomised" = "random"
-                    ),
-                    selected = "fixed"
-                ),
-
-                conditionalPanel(
-                    condition = sprintf(
-                        "input['%s'] == 'fixed'",
-                        ns("prob_mode")
-                    ),
-
-                    sliderInput(
-                        ns("p_true"),
-                        "True probability, θ, of rolling a 6",
-                        min = 0.05,
-                        max = 0.50,
-                        value = 0.167,
-                        step = 0.01
-                    )
-                ),
-
-                conditionalPanel(
-                    condition = sprintf(
-                        "input['%s'] == 'random'",
-                        ns("prob_mode")
-                    ),
-
-                    p(
-                        style = "font-size:0.9em;color:#777;",
-                        "The true probability will be chosen randomly."
-                    )
-                ),
-
-                actionButton(
-                    ns("roll"),
-                    "Roll Dice",
-                    class = "btn-primary",
-                    style = paste0(
-                        "background-color:", pal_roll,
-                        ";border-color:", pal_roll, ";"
-                    )
-                ),
-
-                hr(),
-
-                actionButton(
-                    ns("estimate"),
-                    "Estimate probability",
-                    class = "btn-success",
-                    style = paste0(
-                        "background-color:", pal_est,
-                        ";border-color:", pal_est, ";"
-                    )
-                ),
-
-                hr(),
-
-                numericInput(
-                    ns("B"),
-                    "Number of bootstrap samples",
-                    value = 5000,
-                    min = 100
-                ),
-
-                actionButton(
-                    ns("bootstrap"),
-                    "Bootstrap",
-                    class = "btn-info",
-                    style = paste0(
-                        "background-color:", pal_sim,
-                        ";border-color:", pal_sim, ";"
-                    )
-                ),
-
-                hr(),
-
-                sliderInput(
-                    ns("conf"),
-                    "Confidence level",
-                    min = 0.80,
-                    max = 0.999,
-                    value = 0.95,
-                    step = 0.001
-                ),
-
-                actionButton(
-                    ns("ci"),
-                    "Confidence Interval for θ",
-                    class = "btn-secondary",
-                    style = paste0(
-                        "background-color:", pal_ci,
-                        ";border-color:", pal_ci, ";"
-                    )
-                ),
-
-                br(),
-                br(),
-
-                actionButton(
-                    ns("reveal"),
-                    "Reveal true probability, θ",
-                    class = "btn-warning",
-                    style = paste0(
-                        "background-color:", pal_reveal,
-                        ";border-color:", pal_reveal,
-                        ";color:white;"
-                    )
-                ),
-
-                hr(),
-
-                actionButton(
-                    ns("restart"),
-                    "Restart Experiment",
-                    class = "btn-danger",
-                    style = paste0(
-                        "background-color:", pal_restart,
-                        ";border-color:", pal_restart, ";"
-                    )
-                )
-            ),
-
-            # -------------------------------------------------
-            # Sampling distribution
-            # -------------------------------------------------
-
-            conditionalPanel(
-                condition = sprintf(
-                    "input['%s'] == 'sampling'",
-                    ns("dice_activity")
+                    "input['%s'] == 'fixed'",
+                    ns("prob_mode")
                 ),
 
                 sliderInput(
-                    ns("sampling_p"),
+                    ns("p_true"),
                     "True probability, θ, of rolling a 6",
                     min = 0.05,
                     max = 0.50,
                     value = 0.167,
-                    step = 0.001
+                    step = 0.01
+                )
+            ),
+
+            conditionalPanel(
+                condition = sprintf(
+                    "input['%s'] == 'random'",
+                    ns("prob_mode")
                 ),
 
-                sliderInput(
-                    ns("sampling_n"),
-                    "Sample size, n",
-                    min = 10,
-                    max = 1000,
-                    value = 100,
-                    step = 10,
-                    sep = ","
-                ),
+                p(
+                    style = "font-size:0.9em;color:#777;",
+                    "The true probability will be chosen randomly."
+                )
+            ),
 
-                sliderInput(
-                    ns("sampling_M"),
-                    "Number of simulated samples",
-                    min = 100,
-                    max = 20000,
-                    value = 5000,
-                    step = 100,
-                    sep = ","
-                ),
+            actionButton(
+                ns("roll"),
+                "Roll Dice",
+                class = "btn-primary",
+                style = paste0(
+                    "background-color:", pal_roll,
+                    ";border-color:", pal_roll, ";"
+                )
+            ),
 
-                actionButton(
-                    ns("sampling_simulate"),
-                    "Simulate sampling distribution",
-                    class = "btn-info",
-                    style = paste0(
-                        "background-color:", pal_sim,
-                        ";border-color:", pal_sim, ";"
-                    )
+            hr(),
+
+            actionButton(
+                ns("estimate"),
+                "Estimate probability",
+                class = "btn-success",
+                style = paste0(
+                    "background-color:", pal_est,
+                    ";border-color:", pal_est, ";"
+                )
+            ),
+
+            hr(),
+
+            numericInput(
+                ns("B"),
+                "Number of bootstrap samples",
+                value = 5000,
+                min = 100
+            ),
+
+            actionButton(
+                ns("bootstrap"),
+                "Bootstrap",
+                class = "btn-info",
+                style = paste0(
+                    "background-color:", pal_sim,
+                    ";border-color:", pal_sim, ";"
+                )
+            ),
+
+            hr(),
+
+            sliderInput(
+                ns("conf"),
+                "Confidence level",
+                min = 0.80,
+                max = 0.999,
+                value = 0.95,
+                step = 0.001
+            ),
+
+            actionButton(
+                ns("ci"),
+                "Confidence Interval for θ",
+                class = "btn-secondary",
+                style = paste0(
+                    "background-color:", pal_ci,
+                    ";border-color:", pal_ci, ";"
+                )
+            ),
+
+            br(),
+            br(),
+
+            actionButton(
+                ns("reveal"),
+                "Reveal true probability, θ",
+                class = "btn-warning",
+                style = paste0(
+                    "background-color:", pal_reveal,
+                    ";border-color:", pal_reveal,
+                    ";color:white;"
+                )
+            ),
+
+            hr(),
+
+            actionButton(
+                ns("restart"),
+                "Restart Experiment",
+                class = "btn-danger",
+                style = paste0(
+                    "background-color:", pal_restart,
+                    ";border-color:", pal_restart, ";"
                 )
             )
         ),
@@ -349,19 +278,17 @@ chapter5_ui <- function(id) {
                 h5("Estimation and bootstrap"),
 
                 p(
-                    "Estimate the probability by dividing the number of sixes by the total number of rolls. Bootstrap resampling then illustrates how the estimate might vary from sample to sample."
+                    "Estimate the probability by dividing the number of sixes by the number of rolls. Generate bootstrap samples by resampling the observed dice rolls with replacement. The distribution of bootstrap estimates illustrates sampling variation, and its standard deviation estimates the standard error."
                 ),
 
-                h5("Sampling distributions"),
+                h5("Basic bootstrap confidence intervals"),
 
                 p(
-                    "Repeatedly simulate samples from a population with a known probability. Examine whether the distribution of estimates is centred on the true probability and how its shape changes with sample size."
+                    "For each bootstrap estimate, subtract the observed estimate to obtain a bootstrap error. Find the middle range of errors at the chosen confidence level, then subtract the upper and lower error limits (in that order) from the observed estimate to obtain a basic bootstrap confidence interval."
                 ),
 
-                h5("Confidence intervals"),
-
                 p(
-                    "Use the bootstrap distribution to construct a confidence interval. Explore how its width changes with the confidence level."
+                    "Use Reveal true probability to see whether the calculated interval contains the probability used to generate the observed sample."
                 ),
 
                 hr(),
@@ -369,12 +296,12 @@ chapter5_ui <- function(id) {
                 h5("Questions to investigate"),
 
                 tags$ul(
-                    tags$li("How much does the estimate vary between samples?"),
-                    tags$li("What happens when the sample size increases?"),
-                    tags$li("Is the mean of the simulated estimates close to the true probability?"),
-                    tags$li("How does the sampling distribution change with sample size?"),
-                    tags$li("What does the bootstrap distribution tell us about uncertainty?"),
-                    tags$li("What happens to the confidence interval when the confidence level increases?")
+                    tags$li("How much do the bootstrap estimates vary?"),
+                    tags$li("How does the bootstrap standard error change when the number of rolls increases?"),
+                    tags$li("What is the difference between a bootstrap estimate and a bootstrap error?"),
+                    tags$li("How do the bootstrap error limits give a basic confidence interval?"),
+                    tags$li("What happens to the confidence interval when the confidence level increases?"),
+                    tags$li("Does the confidence interval contain the true probability?")
                 )
             ),
 
@@ -485,14 +412,13 @@ chapter5_ui <- function(id) {
     results_panel <- div(
 
         # -------------------------------------------------
-        # Observed-data inference
+        # One-Dice observed-data inference
         # -------------------------------------------------
 
         conditionalPanel(
             condition = sprintf(
-                "input['%s'] == 'Inference' && input['%s'] == 'inference'",
-                ns("topic"),
-                ns("dice_activity")
+                "input['%s'] == 'Inference'",
+                ns("topic")
             ),
 
             fluidRow(
@@ -519,27 +445,6 @@ chapter5_ui <- function(id) {
             br(),
 
             uiOutput(ns("inference_results"))
-        ),
-
-        # -------------------------------------------------
-        # Sampling distribution
-        # -------------------------------------------------
-
-        conditionalPanel(
-            condition = sprintf(
-                "input['%s'] == 'Inference' && input['%s'] == 'sampling'",
-                ns("topic"),
-                ns("dice_activity")
-            ),
-
-            card(
-                card_header("Sampling distribution of the estimator"),
-                plotOutput(ns("sampling_plot"), height = 500)
-            ),
-
-            br(),
-
-            uiOutput(ns("sampling_results"))
         ),
 
         # -------------------------------------------------
@@ -634,14 +539,7 @@ chapter5_server <- function(id) {
             bootstrap_p = NULL,
             se = NULL,
             ci_active = FALSE,
-            reveal_true = FALSE,
-
-            # Sampling distribution
-            sampling_p = NULL,
-            sampling_n = NULL,
-            sampling_M = NULL,
-            sampling_estimates = NULL,
-            sampling_seed_used = NULL
+            reveal_true = FALSE
         )
 
 
@@ -1348,10 +1246,7 @@ chapter5_server <- function(id) {
 
         observe({
 
-            req(
-                input$topic == "Inference",
-                input$dice_activity == "inference"
-            )
+            req(input$topic == "Inference")
 
             if (is.null(rv$dice)) {
 
@@ -1556,7 +1451,7 @@ chapter5_server <- function(id) {
 
 
         # =====================================================
-        # CONFIDENCE INTERVAL CALCULATION
+        # BASIC BOOTSTRAP CONFIDENCE INTERVAL
         # =====================================================
 
         ci_inference <- reactive({
@@ -1564,105 +1459,27 @@ chapter5_server <- function(id) {
             req(
                 rv$bootstrap_p,
                 rv$p_hat,
-                rv$se,
                 rv$ci_active
             )
 
-            z <- qnorm(
-                1 - (1 - input$conf) / 2
+            alpha <- 1 - input$conf
+            bootstrap_errors <- rv$bootstrap_p - rv$p_hat
+
+            error_limits <- quantile(
+                bootstrap_errors,
+                probs = c(alpha / 2, 1 - alpha / 2),
+                names = FALSE
             )
 
-            c(
-                rv$p_hat - z * rv$se,
-                rv$p_hat + z * rv$se
-            )
+            # Invert the estimation error: theta = p_hat - error.
+            rv$p_hat - rev(error_limits)
         })
-
-
-        # =====================================================
-        # SAMPLING DISTRIBUTION SIMULATION
-        # =====================================================
-
-        observeEvent(input$sampling_simulate, {
-
-            req(
-                input$sampling_p,
-                input$sampling_n,
-                input$sampling_M,
-                input$seed
-            )
-
-            simulation_seed <- input$seed
-
-            set.seed(simulation_seed)
-
-            rv$sampling_p <- input$sampling_p
-            rv$sampling_n <- as.numeric(input$sampling_n)
-            rv$sampling_M <- as.numeric(input$sampling_M)
-            rv$sampling_seed_used <- simulation_seed
-
-            rv$sampling_estimates <- replicate(
-                rv$sampling_M,
-                mean(
-                    rbinom(
-                        rv$sampling_n,
-                        size = 1,
-                        prob = rv$sampling_p
-                    )
-                )
-            )
-
-            next_seed <- sample(
-                setdiff(1:999, simulation_seed),
-                1
-            )
-
-            updateNumericInput(
-                session,
-                "seed",
-                value = next_seed
-            )
-        })
-
 
         # =====================================================
         # GENERATED R CODE
         # =====================================================
 
         output$generated_code <- renderText({
-
-            # -------------------------------------------------
-            # Sampling distribution
-            # -------------------------------------------------
-
-            if (
-                input$topic == "Inference" &&
-                input$dice_activity == "sampling"
-            ) {
-
-                seed_used <- if (
-                    !is.null(rv$sampling_seed_used)
-                ) {
-                    rv$sampling_seed_used
-                } else {
-                    input$seed
-                }
-
-                return(
-                    paste0(
-                        "## Sampling distribution of the estimator\n\n",
-                        "set.seed(", seed_used, ")\n\n",
-                        "p_true <- ", input$sampling_p, "\n",
-                        "n <- ", input$sampling_n, "\n",
-                        "M <- ", input$sampling_M, "\n\n",
-                        "sampling_estimates <- replicate(\n",
-                        "    M,\n",
-                        "    mean(rbinom(n, size = 1, prob = p_true))\n",
-                        ")\n\n",
-                        "mean(sampling_estimates)"
-                    )
-                )
-            }
 
             # -------------------------------------------------
             # Dice inference
@@ -1711,8 +1528,15 @@ chapter5_server <- function(id) {
                         "    mean(sample(dice, n, replace = TRUE) == 6)\n",
                         ")\n\n",
                         "se <- sd(bootstrap_p)\n",
-                        "z <- qnorm(1 - (1 - ", input$conf, ")/2)\n\n",
-                        "c(p_hat - z * se, p_hat + z * se)"
+                        "bootstrap_errors <- bootstrap_p - p_hat\n",
+                        "alpha <- 1 - ", input$conf, "\n",
+                        "error_limits <- quantile(\n",
+                        "    bootstrap_errors,\n",
+                        "    probs = c(alpha/2, 1 - alpha/2)\n",
+                        ")\n",
+                        "ci_basic <- p_hat - rev(error_limits)\n\n",
+                        "se\n",
+                        "ci_basic"
                     )
                 )
             }
@@ -1833,30 +1657,32 @@ chapter5_server <- function(id) {
                 theme_minimal(base_size = 14) +
 
                 labs(
-                    x = expression(hat(theta)),
+                    x = expression(hat(theta)^"*"),
                     y = "Frequency"
+                ) +
+
+                geom_vline(
+                    xintercept = rv$p_hat,
+                    colour = pal_ci,
+                    linewidth = 0.9,
+                    linetype = "dotted"
                 )
 
+            # Show the basic bootstrap CI on the SAME histogram.
+            # Its endpoints are obtained by reversing bootstrap-error
+            # quantiles; they need not be quantiles of these estimates.
             if (isTRUE(rv$ci_active)) {
 
                 ci <- ci_inference()
 
                 p <- p +
-
-                    annotate(
-                        "rect",
-                        xmin = ci[1],
-                        xmax = ci[2],
-                        ymin = 0,
-                        ymax = Inf,
-                        alpha = 0.15,
-                        fill = pal_red
-                    ) +
-
                     geom_vline(
                         xintercept = ci,
                         colour = pal_red,
                         linewidth = 1.2
+                    ) +
+                    labs(
+                        caption = "Red lines: basic bootstrap confidence limits; dotted line: observed estimate"
                     )
             }
 
@@ -1876,7 +1702,7 @@ chapter5_server <- function(id) {
                         x = rv$p_true_used,
                         y = Inf,
                         label = paste0(
-                            "True θ = ",
+                            "True probability = ",
                             round(rv$p_true_used, 3)
                         ),
                         colour = pal_reveal,
@@ -1896,10 +1722,7 @@ chapter5_server <- function(id) {
 
         output$inference_results <- renderUI({
 
-            req(
-                input$topic == "Inference",
-                input$dice_activity == "inference"
-            )
+            req(input$topic == "Inference")
 
             if (is.null(rv$dice)) {
                 return(NULL)
@@ -1937,15 +1760,28 @@ chapter5_server <- function(id) {
             if (isTRUE(rv$ci_active)) {
 
                 ci <- ci_inference()
+                alpha <- 1 - input$conf
+                error_limits <- quantile(
+                    rv$bootstrap_p - rv$p_hat,
+                    probs = c(alpha / 2, 1 - alpha / 2),
+                    names = FALSE
+                )
 
                 result_items <- append(
                     result_items,
                     list(
                         p(
+                            strong("Central bootstrap error limits: "),
+                            paste0(
+                                "[", fmt3(error_limits[1]),
+                                ", ", fmt3(error_limits[2]), "]"
+                            )
+                        ),
+                        p(
                             strong(
                                 paste0(
                                     fmt3(input$conf * 100),
-                                    "% confidence interval: "
+                                    "% basic bootstrap confidence interval: "
                                 )
                             ),
                             paste0(
@@ -1955,6 +1791,11 @@ chapter5_server <- function(id) {
                                 fmt3(ci[2]),
                                 "]"
                             )
+                        ),
+                        p(
+                            "The red lines on the bootstrap histogram mark the basic interval. ",
+                            "These are calculated by reversing bootstrap-error limits, ",
+                            "not by taking percentiles of the plotted estimates."
                         )
                     )
                 )
@@ -1980,182 +1821,6 @@ chapter5_server <- function(id) {
         })
 
 
-        # =====================================================
-        # SAMPLING DISTRIBUTION PLOT
-        # =====================================================
-
-        output$sampling_plot <- renderPlot({
-
-            req(
-                rv$sampling_estimates,
-                rv$sampling_p,
-                rv$sampling_n
-            )
-
-            estimates <- rv$sampling_estimates
-            p_true <- rv$sampling_p
-            n <- rv$sampling_n
-            M <- length(estimates)
-
-            simulated_mean <- mean(estimates)
-
-            theoretical_se <- sqrt(
-                p_true * (1 - p_true) / n
-            )
-
-            plot_df <- as.data.frame(
-                table(estimates),
-                stringsAsFactors = FALSE
-            )
-
-            names(plot_df) <- c("p_hat", "frequency")
-
-            plot_df$p_hat <- as.numeric(
-                as.character(plot_df$p_hat)
-            )
-
-            plot_df$frequency <- as.numeric(
-                plot_df$frequency
-            )
-
-            x_min <- max(
-                0,
-                min(estimates, p_true - 4 * theoretical_se)
-            )
-
-            x_max <- min(
-                1,
-                max(estimates, p_true + 4 * theoretical_se)
-            )
-
-            x_grid <- seq(
-                x_min,
-                x_max,
-                length.out = 500
-            )
-
-            normal_df <- data.frame(
-                x = x_grid,
-                y = dnorm(
-                    x_grid,
-                    mean = p_true,
-                    sd = theoretical_se
-                ) * M / n
-            )
-
-            y_max <- max(plot_df$frequency, na.rm = TRUE)
-
-            ggplot() +
-
-                geom_col(
-                    data = plot_df,
-                    aes(x = p_hat, y = frequency),
-                    width = 0.8 / n,
-                    fill = pal_lav,
-                    colour = "white",
-                    linewidth = 0.3
-                ) +
-
-                geom_line(
-                    data = normal_df,
-                    aes(x = x, y = y),
-                    colour = pal_blue,
-                    linewidth = 1.3
-                ) +
-
-                geom_vline(
-                    xintercept = p_true,
-                    colour = pal_reveal,
-                    linewidth = 1.2,
-                    linetype = "dashed"
-                ) +
-
-                geom_vline(
-                    xintercept = simulated_mean,
-                    colour = pal_red,
-                    linewidth = 1.2
-                ) +
-
-                annotate(
-                    "text",
-                    x = p_true,
-                    y = y_max * 0.98,
-                    label = paste0("True θ = ", round(p_true, 3)),
-                    colour = pal_reveal,
-                    fontface = "bold",
-                    hjust = -0.05,
-                    vjust = 0
-                ) +
-
-                annotate(
-                    "text",
-                    x = simulated_mean,
-                    y = y_max * 0.90,
-                    label = paste0(
-                        "Mean = ",
-                        round(simulated_mean, 3)
-                    ),
-                    colour = pal_red,
-                    fontface = "bold",
-                    hjust = -0.05,
-                    vjust = 0
-                ) +
-
-                theme_minimal(base_size = 14) +
-
-                labs(
-                    title = expression(
-                        "Sampling distribution of " ~ hat(theta)
-                    ),
-                    subtitle = paste0(
-                        "n = ", n,
-                        ", M = ", format(M, big.mark = ",")
-                    ),
-                    x = expression(hat(theta)),
-                    y = "Frequency"
-                )
-        })
-
-
-        # =====================================================
-        # SAMPLING DISTRIBUTION SUMMARY
-        # =====================================================
-
-        output$sampling_results <- renderUI({
-
-            req(
-                rv$sampling_estimates,
-                rv$sampling_p,
-                rv$sampling_n
-            )
-
-            simulated_mean <- mean(rv$sampling_estimates)
-
-            card(
-                style = "
-                    background-color:#F5F7FB;
-                    border:none;
-                    border-radius:12px;
-                ",
-
-                card_header("Simulation summary"),
-
-                p(
-                    strong("True probability: "),
-                    fmt3(rv$sampling_p)
-                ),
-
-                p(
-                    strong("Mean of simulated estimates: "),
-                    fmt3(simulated_mean)
-                ),
-
-                p(
-                    strong("Difference from true θ: "),
-                    fmt3(simulated_mean - rv$sampling_p)
-                )
-            )
-        })
 
     })
 }

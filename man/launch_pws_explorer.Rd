@@ -9,11 +9,18 @@ launch_pws_explorer()
 
 launch_stats_lab()
 }
-\description{
-Opens the PWS Explorer Shiny app directly. Use \code{pws_lab()} to launch the
-main PWS Lab console menu with all activities.
+\value{
+Invisibly returns the result of \code{\link[shiny:runApp]{shiny::runApp()}}.
 }
-\details{
-\code{launch_stats_lab()} is retained for backwards compatibility and opens
-PWS Explorer, as it did previously.
+\description{
+Opens the PWS Explorer Shiny app directly. To access the main console menu
+with all the activities, use \code{\link[=pws_lab]{pws_lab()}} instead.
+
+\code{launch_stats_lab()} is retained for backwards compatibility and launches
+PWS Explorer, as it did before the renaming.
+}
+\examples{
+\dontrun{
+launch_pws_explorer()
+}
 }
