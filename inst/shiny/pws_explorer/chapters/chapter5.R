@@ -71,7 +71,6 @@ chapter5_ui <- function(id) {
             ),
 
             hr(),
-
             h5("The One-Dice game"),
 
             numericInput(
@@ -96,7 +95,6 @@ chapter5_ui <- function(id) {
                     "input['%s'] == 'fixed'",
                     ns("prob_mode")
                 ),
-
                 sliderInput(
                     ns("p_true"),
                     "True probability, θ, of rolling a 6",
@@ -112,7 +110,6 @@ chapter5_ui <- function(id) {
                     "input['%s'] == 'random'",
                     ns("prob_mode")
                 ),
-
                 p(
                     style = "font-size:0.9em;color:#777;",
                     "The true probability will be chosen randomly."
@@ -133,30 +130,11 @@ chapter5_ui <- function(id) {
 
             actionButton(
                 ns("estimate"),
-                "Estimate probability",
+                "Calculate Estimate",
                 class = "btn-success",
                 style = paste0(
                     "background-color:", pal_est,
                     ";border-color:", pal_est, ";"
-                )
-            ),
-
-            hr(),
-
-            numericInput(
-                ns("B"),
-                "Number of bootstrap samples",
-                value = 5000,
-                min = 100
-            ),
-
-            actionButton(
-                ns("bootstrap"),
-                "Bootstrap",
-                class = "btn-info",
-                style = paste0(
-                    "background-color:", pal_sim,
-                    ";border-color:", pal_sim, ";"
                 )
             ),
 
@@ -172,17 +150,53 @@ chapter5_ui <- function(id) {
             ),
 
             actionButton(
-                ns("ci"),
-                "Confidence Interval for θ",
+                ns("inference_summary"),
+                "Inference Summary",
                 class = "btn-secondary",
                 style = paste0(
                     "background-color:", pal_ci,
-                    ";border-color:", pal_ci, ";"
+                    ";border-color:", pal_ci, ";color:white;"
                 )
             ),
 
-            br(),
-            br(),
+            hr(),
+
+            checkboxInput(
+                ns("show_bootstrap"),
+                "Show bootstrap inference",
+                value = FALSE
+            ),
+
+            conditionalPanel(
+                condition = sprintf(
+                    "input['%s'] == true && input['%s'] == 'Inference'",
+                    ns("show_bootstrap"), ns("topic")
+                ),
+
+                p(
+                    style = "font-size:0.9em;color:#666;",
+                    "Explore the resampling method used to estimate the standard error and confidence interval."
+                ),
+
+                numericInput(
+                    ns("B"),
+                    "Number of bootstrap samples",
+                    value = 5000,
+                    min = 100
+                ),
+
+                actionButton(
+                    ns("bootstrap"),
+                    "Regenerate bootstrap samples",
+                    class = "btn-info",
+                    style = paste0(
+                        "background-color:", pal_sim,
+                        ";border-color:", pal_sim, ";color:white;"
+                    )
+                )
+            ),
+
+            hr(),
 
             actionButton(
                 ns("reveal"),
@@ -251,57 +265,50 @@ chapter5_ui <- function(id) {
                 card_header(
                     div(
                         "Module 5: Statistical inference",
-                        style = "
-                            font-size:1.4rem;
-                            font-weight:700;
-                            color:#2c3e50;
-                        "
+                        style = "font-size:1.4rem;font-weight:700;color:#2c3e50;"
                     )
                 ),
 
+                p(strong(
+                    "Use the One-Dice game to investigate estimates, standard errors, confidence intervals and P-values for an unknown probability."
+                )),
+
+                h5("1. Roll dice"),
                 p(
-                    strong(
-                        "Use the one-dice game to explore how we learn about an unknown probability from observed data."
-                    )
+                    "Choose the number of rolls and how the true probability is set. " ,
+                    "Press Roll Dice to generate an observed sample."
                 ),
 
+                h5("2. Calculate an estimate"),
                 p(
-                    "The underlying probability of rolling a six is not necessarily known. We observe a sample of dice rolls and use those observations to estimate the probability."
+                    "Press Calculate Estimate to obtain the observed proportion of sixes. " ,
+                    "This estimates the unknown probability of rolling a six."
                 ),
 
-                h5("The one-dice experiment"),
-
+                h5("3. Interpret the inference summary"),
                 p(
-                    "Choose the number of rolls and decide whether the true probability is chosen manually or randomly. Press Roll Dice to generate an observed sample."
+                    "Choose a confidence level and press Inference Summary to see " ,
+                    "an estimated standard error, a confidence interval, and an approximate bootstrap P-value " ,
+                    "for testing whether the die is fair. " ,
+                    "Reveal the true probability to see whether this particular interval contains it."
                 ),
 
-                h5("Estimation and bootstrap"),
-
+                h5("Optional: how is the inference calculated?"),
                 p(
-                    "Estimate the probability by dividing the number of sixes by the number of rolls. Generate bootstrap samples by resampling the observed dice rolls with replacement. The distribution of bootstrap estimates illustrates sampling variation, and its standard deviation estimates the standard error."
-                ),
-
-                h5("Basic bootstrap confidence intervals"),
-
-                p(
-                    "For each bootstrap estimate, subtract the observed estimate to obtain a bootstrap error. Find the middle range of errors at the chosen confidence level, then subtract the upper and lower error limits (in that order) from the observed estimate to obtain a basic bootstrap confidence interval."
-                ),
-
-                p(
-                    "Use Reveal true probability to see whether the calculated interval contains the probability used to generate the observed sample."
+                    "Select Show bootstrap inference to see the resampling distribution " ,
+                    "and the details used to construct the basic bootstrap confidence interval. " ,
+                    "You can change the number of bootstrap samples and regenerate them."
                 ),
 
                 hr(),
-
                 h5("Questions to investigate"),
-
                 tags$ul(
-                    tags$li("How much do the bootstrap estimates vary?"),
-                    tags$li("How does the bootstrap standard error change when the number of rolls increases?"),
-                    tags$li("What is the difference between a bootstrap estimate and a bootstrap error?"),
-                    tags$li("How do the bootstrap error limits give a basic confidence interval?"),
-                    tags$li("What happens to the confidence interval when the confidence level increases?"),
-                    tags$li("Does the confidence interval contain the true probability?")
+                    tags$li("How much does the estimate change when you repeat the experiment?"),
+                    tags$li("How does the estimated standard error change with sample size?"),
+                    tags$li("How does the interval change when you increase the confidence level?"),
+                    tags$li("Does your interval contain the true probability?"),
+                    tags$li("What does the P-value tell you about the hypothesis that the die is fair?"),
+                    tags$li("In the optional bootstrap view, how variable are the resampled estimates?")
                 )
             ),
 
@@ -421,29 +428,8 @@ chapter5_ui <- function(id) {
                 ns("topic")
             ),
 
-            fluidRow(
-
-                column(
-                    6,
-
-                    card(
-                        card_header("Observed data"),
-                        plotOutput(ns("dice_plot"), height = 350)
-                    )
-                ),
-
-                column(
-                    6,
-
-                    card(
-                        card_header("Bootstrap estimates of θ"),
-                        plotOutput(ns("bootstrap_plot"), height = 350)
-                    )
-                )
-            ),
-
+            uiOutput(ns("dice_charts_ui")),
             br(),
-
             uiOutput(ns("inference_results"))
         ),
 
@@ -538,7 +524,7 @@ chapter5_server <- function(id) {
             n = NULL,
             bootstrap_p = NULL,
             se = NULL,
-            ci_active = FALSE,
+            summary_active = FALSE,
             reveal_true = FALSE
         )
 
@@ -564,6 +550,35 @@ chapter5_server <- function(id) {
             fit_conf = NULL
         )
 
+
+        # =====================================================
+        # ONE-DICE CHART LAYOUT
+        # =====================================================
+
+        output$dice_charts_ui <- renderUI({
+
+            show_bootstrap <- isTRUE(input$show_bootstrap)
+            width_dice <- if (show_bootstrap) 6 else 12
+
+            fluidRow(
+                column(
+                    width_dice,
+                    card(
+                        card_header("Observed data"),
+                        plotOutput(session$ns("dice_plot"), height = 350)
+                    )
+                ),
+                if (show_bootstrap) {
+                    column(
+                        6,
+                        card(
+                            card_header("Bootstrap estimates of θ"),
+                            plotOutput(session$ns("bootstrap_plot"), height = 350)
+                        )
+                    )
+                }
+            )
+        })
 
         # =====================================================
         # REGRESSION DATA
@@ -1249,49 +1264,36 @@ chapter5_server <- function(id) {
             req(input$topic == "Inference")
 
             if (is.null(rv$dice)) {
-
                 enable("roll")
                 disable("estimate")
+                disable("inference_summary")
                 disable("bootstrap")
-                disable("ci")
                 disable("reveal")
                 disable("restart")
-
                 return()
             }
 
             if (is.null(rv$p_hat)) {
-
                 disable("roll")
                 enable("estimate")
+                disable("inference_summary")
                 disable("bootstrap")
-                disable("ci")
                 disable("reveal")
                 enable("restart")
-
-                return()
-            }
-
-            if (is.null(rv$bootstrap_p)) {
-
-                disable("roll")
-                disable("estimate")
-                enable("bootstrap")
-                disable("ci")
-                enable("reveal")
-                enable("restart")
-
                 return()
             }
 
             disable("roll")
             disable("estimate")
-            enable("bootstrap")
-            enable("ci")
+            enable("inference_summary")
+            if (isTRUE(input$show_bootstrap)) {
+                enable("bootstrap")
+            } else {
+                disable("bootstrap")
+            }
             enable("reveal")
             enable("restart")
         })
-
 
         # =====================================================
         # ROLL DICE
@@ -1336,7 +1338,7 @@ chapter5_server <- function(id) {
             rv$bootstrap_p <- NULL
             rv$se <- NULL
 
-            rv$ci_active <- FALSE
+            rv$summary_active <- FALSE
             rv$reveal_true <- FALSE
         })
 
@@ -1356,7 +1358,7 @@ chapter5_server <- function(id) {
 
             rv$bootstrap_p <- NULL
             rv$se <- NULL
-            rv$ci_active <- FALSE
+            rv$summary_active <- FALSE
         })
 
 
@@ -1381,7 +1383,7 @@ chapter5_server <- function(id) {
             rv$n <- NULL
             rv$bootstrap_p <- NULL
             rv$se <- NULL
-            rv$ci_active <- FALSE
+            rv$summary_active <- FALSE
             rv$reveal_true <- FALSE
         })
 
@@ -1399,56 +1401,46 @@ chapter5_server <- function(id) {
 
 
         # =====================================================
-        # BOOTSTRAP
+        # BOOTSTRAP CALCULATION (USED BY BOTH VIEWS)
         # =====================================================
 
-        observeEvent(input$bootstrap, {
-
-            req(rv$dice, rv$p_hat)
-
+        run_dice_bootstrap <- function() {
+            req(rv$dice, rv$p_hat, input$B)
             n <- length(rv$dice)
-
             rv$bootstrap_p <- replicate(
                 input$B,
-                mean(
-                    sample(
-                        rv$dice,
-                        size = n,
-                        replace = TRUE
-                    ) == 6
-                )
+                mean(sample(rv$dice, size = n, replace = TRUE) == 6)
             )
-
             rv$se <- sd(rv$bootstrap_p)
-            rv$ci_active <- FALSE
+        }
+
+        # The normal path is Roll Dice -> Calculate Estimate ->
+        # Inference Summary. The bootstrap calculation is hidden
+        # until users explicitly ask to see its details.
+        observeEvent(input$inference_summary, {
+            req(rv$dice, rv$p_hat)
+            if (is.null(rv$bootstrap_p)) {
+                run_dice_bootstrap()
+            }
+            rv$summary_active <- TRUE
         })
 
+        # Optional bootstrap view: rerun the resampling calculation.
+        # If the summary is already displayed, its figures update too.
+        observeEvent(input$bootstrap, {
+            req(isTRUE(input$show_bootstrap), rv$dice, rv$p_hat)
+            run_dice_bootstrap()
+            rv$summary_active <- TRUE
+        })
 
-        # =====================================================
-        # CHANGING NUMBER OF BOOTSTRAP SAMPLES
-        # =====================================================
-
+        # A new B must not leave an old summary labelled as using
+        # the newly selected number of bootstrap samples.
         observeEvent(input$B, {
-
             req(rv$dice, rv$p_hat)
-
             rv$bootstrap_p <- NULL
             rv$se <- NULL
-            rv$ci_active <- FALSE
-        })
-
-
-        # =====================================================
-        # CONFIDENCE INTERVAL BUTTON
-        # =====================================================
-
-        observeEvent(input$ci, {
-
-            req(rv$bootstrap_p)
-
-            rv$ci_active <- TRUE
-        })
-
+            rv$summary_active <- FALSE
+        }, ignoreInit = TRUE)
 
         # =====================================================
         # BASIC BOOTSTRAP CONFIDENCE INTERVAL
@@ -1459,7 +1451,7 @@ chapter5_server <- function(id) {
             req(
                 rv$bootstrap_p,
                 rv$p_hat,
-                rv$ci_active
+                isTRUE(rv$summary_active)
             )
 
             alpha <- 1 - input$conf
@@ -1473,6 +1465,32 @@ chapter5_server <- function(id) {
 
             # Invert the estimation error: theta = p_hat - error.
             rv$p_hat - rev(error_limits)
+        })
+
+        # =====================================================
+        # TWO-SIDED BOOTSTRAP P-VALUE FOR H0: THETA = 1/6
+        # =====================================================
+
+        bootstrap_p_test <- reactive({
+            req(rv$bootstrap_p, rv$p_hat, isTRUE(rv$summary_active))
+
+            # Compare the observed discrepancy from the fair-die null
+            # with the bootstrap distribution of estimation errors.
+            # This uses the same resamples as the basic bootstrap CI.
+            observed_error <- rv$p_hat - 1 / 6
+            errors <- rv$bootstrap_p - rv$p_hat
+            lower_count <- sum(errors <= observed_error)
+            upper_count <- sum(errors >= observed_error)
+            tail_count <- min(lower_count, upper_count)
+            B_used <- length(errors)
+
+            # Equal-tailed, two-sided bootstrap test, corresponding to
+            # the basic interval obtained by inverting error quantiles.
+            list(
+                p_value = min(1, 2 * tail_count / B_used),
+                tail_count = tail_count,
+                B = B_used
+            )
         })
 
         # =====================================================
@@ -1492,53 +1510,60 @@ chapter5_server <- function(id) {
                 } else if (input$prob_mode == "fixed") {
                     input$p_true
                 } else {
-                    0.25
+                    NA_real_
                 }
 
-                n_used <- if (!is.null(rv$n)) {
-                    rv$n
-                } else {
-                    input$n
-                }
+                n_used <- if (!is.null(rv$n)) rv$n else input$n
 
-                probability_code <- if (
-                    input$prob_mode == "random"
-                ) {
+                probability_code <- if (input$prob_mode == "random") {
                     "p_true <- runif(1, 0.05, 0.50)\n"
                 } else {
                     paste0("p_true <- ", p_used, "\n")
                 }
 
-                return(
-                    paste0(
-                        "## One-dice inference and bootstrap\n\n",
-                        "set.seed(", input$seed, ")\n\n",
-                        probability_code,
-                        "\ndice <- sample(\n",
-                        "    1:6,\n",
-                        "    size = ", n_used, ",\n",
-                        "    replace = TRUE,\n",
-                        "    prob = c(rep((1-p_true)/5, 5), p_true)\n",
-                        ")\n\n",
-                        "x <- sum(dice == 6)\n",
-                        "n <- length(dice)\n",
-                        "p_hat <- x / n\n\n",
-                        "bootstrap_p <- replicate(\n",
-                        "    ", input$B, ",\n",
-                        "    mean(sample(dice, n, replace = TRUE) == 6)\n",
-                        ")\n\n",
-                        "se <- sd(bootstrap_p)\n",
-                        "bootstrap_errors <- bootstrap_p - p_hat\n",
-                        "alpha <- 1 - ", input$conf, "\n",
-                        "error_limits <- quantile(\n",
-                        "    bootstrap_errors,\n",
-                        "    probs = c(alpha/2, 1 - alpha/2)\n",
-                        ")\n",
-                        "ci_basic <- p_hat - rev(error_limits)\n\n",
-                        "se\n",
-                        "ci_basic"
-                    )
+                code <- paste0(
+                    "## One-Dice game\n\n",
+                    "set.seed(", input$seed, ")\n",
+                    probability_code,
+                    "dice <- sample(\n",
+                    "    1:6, size = ", n_used, ", replace = TRUE,\n",
+                    "    prob = c(rep((1 - p_true)/5, 5), p_true)\n",
+                    ")\n",
+                    "x <- sum(dice == 6)\n",
+                    "n <- length(dice)\n",
+                    "p_hat <- x / n\n"
                 )
+
+                if (isTRUE(input$show_bootstrap)) {
+                    code <- paste0(
+                        code,
+                        "\n## Optional bootstrap inference\n",
+                        "B <- ", input$B, "\n",
+                        "bootstrap_p <- replicate(\n",
+                        "    B, mean(sample(dice, n, replace = TRUE) == 6)\n",
+                        ")\n",
+                        "se <- sd(bootstrap_p)\n",
+                        "errors <- bootstrap_p - p_hat\n",
+                        "alpha <- 1 - ", input$conf, "\n",
+                        "limits <- quantile(errors, c(alpha/2, 1 - alpha/2))\n",
+                        "ci_basic <- p_hat - rev(limits)\n",
+                        "\n# Two-sided bootstrap test of H0: theta = 1/6\n",
+                        "observed_error <- p_hat - 1/6\n",
+                        "lower_count <- sum(errors <= observed_error)\n",
+                        "upper_count <- sum(errors >= observed_error)\n",
+                        "p_value_boot <- min(1, 2 * min(lower_count, upper_count) / B)\n",
+                        "se\nci_basic\np_value_boot"
+                    )
+                } else if (isTRUE(rv$summary_active)) {
+                    code <- paste0(
+                        code,
+                        "\n# The Inference Summary is calculated in the app.\n",
+                        "# Select 'Show bootstrap inference' to see\n",
+                        "# the R code for the SE, interval and bootstrap P-value."
+                    )
+                }
+
+                return(code)
             }
 
             # -------------------------------------------------
@@ -1642,7 +1667,10 @@ chapter5_server <- function(id) {
 
         output$bootstrap_plot <- renderPlot({
 
-            req(rv$bootstrap_p)
+            validate(need(
+                !is.null(rv$bootstrap_p),
+                "Press Inference Summary or Regenerate bootstrap samples to generate the distribution."
+            ))
 
             df <- data.frame(p = rv$bootstrap_p)
 
@@ -1671,7 +1699,7 @@ chapter5_server <- function(id) {
             # Show the basic bootstrap CI on the SAME histogram.
             # Its endpoints are obtained by reversing bootstrap-error
             # quantiles; they need not be quantiles of these estimates.
-            if (isTRUE(rv$ci_active)) {
+            if (isTRUE(rv$summary_active)) {
 
                 ci <- ci_inference()
 
@@ -1723,7 +1751,6 @@ chapter5_server <- function(id) {
         output$inference_results <- renderUI({
 
             req(input$topic == "Inference")
-
             if (is.null(rv$dice)) {
                 return(NULL)
             }
@@ -1731,87 +1758,78 @@ chapter5_server <- function(id) {
             result_items <- list()
 
             if (!is.null(rv$p_hat)) {
-
-                result_items <- append(
-                    result_items,
-                    list(
-                        p(
-                            strong("Estimate of θ: "),
-                            rv$x, " / ", rv$n, " = ",
-                            fmt3(rv$p_hat)
-                        )
+                result_items <- append(result_items, list(
+                    p(
+                        strong("Estimate of θ: "),
+                        rv$x, " / ", rv$n, " = ", fmt3(rv$p_hat)
                     )
-                )
+                ))
             }
 
-            if (!is.null(rv$se)) {
-
-                result_items <- append(
-                    result_items,
-                    list(
-                        p(
-                            strong("Bootstrap SE: "),
-                            fmt3(rv$se)
-                        )
-                    )
-                )
-            }
-
-            if (isTRUE(rv$ci_active)) {
-
+            if (isTRUE(rv$summary_active)) {
+                req(rv$bootstrap_p, rv$se, rv$x, rv$n)
                 ci <- ci_inference()
-                alpha <- 1 - input$conf
-                error_limits <- quantile(
-                    rv$bootstrap_p - rv$p_hat,
-                    probs = c(alpha / 2, 1 - alpha / 2),
-                    names = FALSE
-                )
 
-                result_items <- append(
-                    result_items,
-                    list(
-                        p(
-                            strong("Central bootstrap error limits: "),
-                            paste0(
-                                "[", fmt3(error_limits[1]),
-                                ", ", fmt3(error_limits[2]), "]"
-                            )
-                        ),
-                        p(
-                            strong(
-                                paste0(
-                                    fmt3(input$conf * 100),
-                                    "% basic bootstrap confidence interval: "
-                                )
-                            ),
-                            paste0(
-                                "[",
-                                fmt3(ci[1]),
-                                ", ",
-                                fmt3(ci[2]),
-                                "]"
-                            )
-                        ),
-                        p(
-                            "The red lines on the bootstrap histogram mark the basic interval. ",
-                            "These are calculated by reversing bootstrap-error limits, ",
-                            "not by taking percentiles of the plotted estimates."
-                        )
+                # Approximate two-sided test from the bootstrap errors.
+                p_test <- bootstrap_p_test()
+                p_label <- if (p_test$tail_count == 0L) {
+                    paste0("Too small to estimate reliably with ",
+                           p_test$B, " resamples; increase B")
+                } else {
+                    format.pval(p_test$p_value, digits = 3, eps = 0)
+                }
+
+                result_items <- append(result_items, list(
+                    p(
+                        strong("Estimated standard error: "),
+                        fmt3(rv$se)
+                    ),
+                    p(
+                        strong(paste0(fmt3(input$conf * 100),
+                                      "% confidence interval for θ: ")),
+                        paste0("[", fmt3(ci[1]), ", ", fmt3(ci[2]), "]")
+                    ),
+                    p(
+                        strong("Approximate two-sided bootstrap P-value (θ = 1/6): "),
+                        p_label
+                    ),
+                    p(
+                        "This P-value compares the observed difference from 1/6 with " ,
+                        "the bootstrap estimation errors. It uses the same resamples " ,
+                        "as the confidence interval and varies slightly between simulations."
+                    ),
+                    p(
+                        "The standard error describes how estimates tend to vary " ,
+                        "between samples. The confidence level describes the " ,
+                        "long-run coverage of the interval-building procedure."
                     )
-                )
+                ))
+
             }
 
             if (isTRUE(rv$reveal_true)) {
-
-                result_items <- append(
-                    result_items,
-                    list(
-                        p(
-                            strong("True probability: "),
-                            fmt3(rv$p_true_used)
-                        )
+                result_items <- append(result_items, list(
+                    p(
+                        strong("True probability: "),
+                        fmt3(rv$p_true_used)
                     )
-                )
+                ))
+
+                if (isTRUE(rv$summary_active)) {
+                    ci <- ci_inference()
+                    inside <- (rv$p_true_used >= ci[1] &&
+                               rv$p_true_used <= ci[2])
+                    result_items <- append(result_items, list(
+                        p(
+                            strong("Does this interval contain the true probability? "),
+                            if (inside) "Yes." else "No."
+                        )
+                    ))
+                }
+            }
+
+            if (length(result_items) == 0L) {
+                return(NULL)
             }
 
             card(
@@ -1819,7 +1837,6 @@ chapter5_server <- function(id) {
                 result_items
             )
         })
-
 
 
     })
