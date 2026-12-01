@@ -49,6 +49,8 @@ source("chapters/chapter5.R")
 source("chapters/chapter6.R")
 source("chapters/chapter7.R")
 source("chapters/chapter8.R")
+source("chapters/appendixA.R")
+source("chapters/appendixB.R")
 
 
 # =========================================================
@@ -151,6 +153,24 @@ ui <- page_navbar(
     nav_panel(
         "🕸 Module 8",
         chapter8_ui("chapter8")
+    ),
+
+    # =======================================================
+    # Appendix A
+    # =======================================================
+
+    nav_panel(
+        "📐 Appendix A",
+        appendixA_ui("appendixA")
+    ),
+
+    # =======================================================
+    # Appendix B
+    # =======================================================
+
+    nav_panel(
+        "🎯 Appendix B",
+        appendixB_ui("appendixB")
     )
 )
 
@@ -189,6 +209,12 @@ server <- function(input, output, session){
 
     # Chapter 8
     chapter8_server("chapter8")
+
+    # Appendix A
+    appendixA_server("appendixA")
+
+    # Appendix B
+    appendixB_server("appendixB")
 }
 
 # =========================================================
