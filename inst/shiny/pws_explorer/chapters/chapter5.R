@@ -1792,16 +1792,6 @@ chapter5_server <- function(id) {
                     p(
                         strong("Approximate two-sided bootstrap P-value (θ = 1/6): "),
                         p_label
-                    ),
-                    p(
-                        "This P-value compares the observed difference from 1/6 with " ,
-                        "the bootstrap estimation errors. It uses the same resamples " ,
-                        "as the confidence interval and varies slightly between simulations."
-                    ),
-                    p(
-                        "The standard error describes how estimates tend to vary " ,
-                        "between samples. The confidence level describes the " ,
-                        "long-run coverage of the interval-building procedure."
                     )
                 ))
 
