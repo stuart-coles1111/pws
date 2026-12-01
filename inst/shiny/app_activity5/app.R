@@ -180,34 +180,50 @@ simulate_trick_once <- function(picture_value = 10){
 activity5_trick_analysis <- function(
         nrep = 1000,
         picture_value = 10,
-        seed = NULL
+        seed = NULL,
+        B = 5000L
 ){
 
     if(!is.null(seed)){
         set.seed(seed)
     }
 
+    # Each simulated trick is an observation: 1 = failure, 0 = success.
     results <- replicate(
         nrep,
         simulate_trick_once(picture_value)
     )
 
+    failures <- as.integer(!results)
     n_correct <- sum(results)
-    n_incorrect <- nrep - n_correct
+    n_incorrect <- sum(failures)
+    fail_prob <- mean(failures)
 
-    fail_prob <- n_incorrect / nrep
+    # Nonparametric bootstrap of the nrep binary observations.
+    # For 0/1 data, resampling with replacement is *exactly equivalent*
+    # to drawing Binomial(nrep, fail_prob) counts. Using rbinom avoids
+    # storing thousands of large resamples, but gives the same bootstrap
+    # distribution as sample(failures, replace = TRUE).
+    bootstrap_estimates <- rbinom(
+        B, size = nrep, prob = fail_prob
+    ) / nrep
 
-    fail_prob_se <- sqrt(
-        fail_prob *
-            (1 - fail_prob) / nrep
-    )
+    # Basic bootstrap 95% CI: reverse the central limits of the errors.
+    bootstrap_errors <- bootstrap_estimates - fail_prob
+    error_limits <- unname(quantile(
+        bootstrap_errors, probs = c(0.025, 0.975)
+    ))
+    ci_limits <- fail_prob - rev(error_limits)
 
     list(
         nrep = nrep,
         correct = n_correct,
         incorrect = n_incorrect,
         fail_prob = fail_prob,
-        fail_prob_se = fail_prob_se
+        fail_prob_se = sd(bootstrap_estimates),
+        ci_lower = unname(ci_limits[1]),
+        ci_upper = unname(ci_limits[2]),
+        B = B
     )
 }
 
@@ -806,15 +822,22 @@ button:disabled {
                                 ),
 
                                 p(
-                                    "The simulations are used to estimate the probability that the trick
-                        fails, together with a 95% confidence interval for this probability."
+                                    "Each simulated trick is recorded as a success or a failure.
+                        The proportion of failures estimates the failure probability."
                                 ),
 
                                 p(
-                                    "By repeating the simulations for different picture card values and
-                        plotting the estimated failure probabilities with their confidence
-                        intervals, we can explore the relationship between the rules of the
-                        trick and its reliability."
+                                    "A nonparametric bootstrap resamples these outcomes with replacement.
+                        The standard deviation of the bootstrap estimates gives an estimated
+                        standard error; the 95% basic bootstrap confidence interval is obtained
+                        by reversing the central 95% limits of the bootstrap errors."
+                                ),
+
+                                p(
+                                    "Repeat the simulations for different picture card values to
+                        compare the estimated failure probabilities and their bootstrap
+                        confidence intervals. With very few failures, the interval can be
+                        unreliable or even extend outside the range from 0 to 1."
                                 )
                             )
                         )
@@ -911,7 +934,9 @@ server <- function(input, output, session){
         sim_history = data.frame(
             picture_value = numeric(),
             fail_prob = numeric(),
-            se = numeric()
+            se = numeric(),
+            ci_lower = numeric(),
+            ci_upper = numeric()
         )
     )
 
@@ -1419,9 +1444,10 @@ server <- function(input, output, session){
 
         set.seed(input$sim_seed)
 
+        picture_value_used <- input$sim_picture
         res <- activity5_trick_analysis(
             nrep = input$sim_nrep,
-            picture_value = input$sim_picture
+            picture_value = picture_value_used
         )
 
         rv$sim_history <- rbind(
@@ -1429,9 +1455,11 @@ server <- function(input, output, session){
             rv$sim_history,
 
             data.frame(
-                picture_value = input$sim_picture,
+                picture_value = picture_value_used,
                 fail_prob = res$fail_prob,
-                se = res$fail_prob_se
+                se = res$fail_prob_se,
+                ci_lower = res$ci_lower,
+                ci_upper = res$ci_upper
             )
         )
 
@@ -1446,18 +1474,36 @@ server <- function(input, output, session){
 
                     "Picture value:
                     <b>",
-                    input$sim_picture,
+                    picture_value_used,
                     "</b><br>",
 
-                    "Failure probability:
+                    "Estimated failure probability:
                     <b>",
-                    round(res$fail_prob,3),
+                    sprintf("%.3f", res$fail_prob),
                     "</b><br>",
 
-                    "SE:
+                    "Bootstrap SE:
                     <b>",
-                    round(res$fail_prob_se,3),
-                    "</b>"
+                    sprintf("%.3f", res$fail_prob_se),
+                    "</b><br>",
+
+                    "95% basic bootstrap CI:
+                    <b>[",
+                    sprintf("%.3f", res$ci_lower),
+                    ", ",
+                    sprintf("%.3f", res$ci_upper),
+                    "]</b>",
+
+                    if(res$fail_prob %in% c(0, 1)){
+                        paste0(
+                            "<br><em>All simulated outcomes were identical. ",
+                            "The bootstrap interval has zero width, but this ",
+                            "does not establish that the true probability is ",
+                            "exactly 0 or 1.</em>"
+                        )
+                    } else {
+                        ""
+                    }
                 )
             )
         })
@@ -1552,8 +1598,8 @@ server <- function(input, output, session){
 
             geom_errorbar(
                 aes(
-                    ymin = fail_prob - 1.96 * se,
-                    ymax = fail_prob + 1.96 * se
+                    ymin = ci_lower,
+                    ymax = ci_upper
                 ),
                 width = 0.75,
                 color = "#7B9ACC"
@@ -1563,20 +1609,22 @@ server <- function(input, output, session){
                 breaks = 1:10
             ) +
 
-            scale_y_continuous(
-                breaks = seq(0, 0.4, by = 0.1)
-            ) +
-
+            # Extend the original plotting range when an interval crosses
+            # its limits; basic intervals can also cross 0 or 1.
             coord_cartesian(
                 xlim = c(1,10),
-                ylim = c(0, 0.4)
+                ylim = c(
+                    min(0, df$ci_lower),
+                    max(0.4, df$ci_upper)
+                )
             ) +
 
             theme_minimal(base_size = 14) +
 
             labs(
                 x = "Picture Card Value",
-                y = "Failure Probability"
+                y = "Estimated Failure Probability",
+                caption = "Error bars: 95% basic bootstrap confidence intervals"
             )
 
     })
