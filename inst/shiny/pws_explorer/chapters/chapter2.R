@@ -826,7 +826,7 @@ chapter2_server <- function(id){
             tags$div(class="pws2-estimate",
                 tags$strong("Estimate from the completed experiment"),
                 tags$p(sprintf("Mean attempts per successful hit: %.2f", est$theta_hat)),
-                tags$p(sprintf("Estimated probability of a hit per attempt (geometric model): %.3f", est$p_hat))
+                tags$p(sprintf("Estimated probability of a hit per attempt: %.3f", est$p_hat))
             )
         })
         output$geom_scores_ui <- renderUI({
