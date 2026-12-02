@@ -110,6 +110,11 @@ PWS2_GEOM_JS <- "
     var cancelBtn=document.getElementById(m.cancel_id);
     var estimateBtn=document.getElementById(m.estimate_id);
     var bootstrapBtn=document.getElementById(m.bootstrap_id);
+    var playField=document.getElementById(m.field_id);
+    // Hide the play field after the final recorded round so the estimate,
+    // bootstrap results and scores can be seen without the empty field.
+    // Keep the node mounted for a fresh experiment after Restart.
+    if (playField) playField.style.display = (m.n >= m.max && !m.busy) ? \"none\" : \"\";
     if (practice) practice.style.display = (!m.busy && m.n===0) ? \"\" : \"none\";
     if (start) {
       start.style.display = (!m.busy && m.n<m.max) ? \"\" : \"none\";
@@ -135,7 +140,9 @@ PWS2_GEOM_JS <- "
     if (a) cancel({field_id:m.field_id,result_id:m.result_id});
     var t=document.getElementById(m.target_id);
     var s=document.getElementById(m.status_id);
+    var playField=document.getElementById(m.field_id);
     if (t) t.style.display=\"none\";
+    if (playField) playField.style.display=\"\";
     if (s) s.textContent=\"Choose Practice or Start recorded round\";
   }
   function install() {
@@ -577,7 +584,7 @@ chapter2_ui <- function(id){
             ),
             card(
                 style="height:auto;max-height:none;overflow:visible;",
-                card_header("Target Challenge"),
+                card_header("Target Challenge — attempts until the first hit"),
                 tags$div(class="pws2-geom",
                     bslib::accordion(
                         open=FALSE,
@@ -690,8 +697,8 @@ chapter2_server <- function(id){
         max_rounds <- 40L
         min_rounds <- 5L
         difficulty_choices <- list(
-            easy=list(label="Easy", target_px=68L, duration_ms=1100L),
-            standard=list(label="Standard", target_px=60L, duration_ms=960L),
+            easy=list(label="Easy", target_px=60L, duration_ms=960L),
+            standard=list(label="Standard", target_px=56L, duration_ms=890L),
             hard=list(label="Hard", target_px=52L, duration_ms=820L)
         )
         proposed_settings <- function() {
@@ -730,6 +737,7 @@ chapter2_server <- function(id){
         })
         observe({
             session$sendCustomMessage("pws2_geom_buttons", list(
+                field_id=ns("geom_field"),
                 practice_id=ns("geom_practice"),
                 start_id=ns("geom_start"),
                 cancel_id=ns("geom_cancel"),

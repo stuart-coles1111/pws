@@ -19,6 +19,9 @@ pal_ci      <- "#6F777D"
 pal_reveal  <- "#D99452"
 pal_restart <- "#C96B68"
 
+# Fixed number of bootstrap replicates; users do not need to choose B.
+dice_bootstrap_B <- 10000L
+
 
 # =========================================================
 # UI
@@ -256,6 +259,19 @@ chapter5_ui <- function(id) {
                 ),
 
                 hr(),
+                h5("4. Repeat the experiment (optional)"),
+                p(
+                    "After revealing the true probability, use Run 100 repeated experiments ",
+                    "to investigate confidence interval coverage. The separate plot shows ",
+                    "100 intervals, each based on a new sample of the same size and the same ",
+                    "true probability. Blue intervals contain the true value; red intervals miss it. ",
+                    "The orange vertical line marks the true probability. ",
+                    "The observed coverage need not match the selected confidence level exactly, ",
+                    "and can be unreliable with small samples. Basic bootstrap intervals may ",
+                    "occasionally extend outside the range 0 to 1."
+                ),
+
+                hr(),
                 h5("Questions to investigate"),
                 tags$ul(
                     tags$li("How much does the estimate change when you repeat the experiment?"),
@@ -382,12 +398,51 @@ chapter5_ui <- function(id) {
                 ns("topic")
             ),
 
-            card(
-                card_header("Observed data"),
-                plotOutput(ns("dice_plot"), height = 350)
-            ),
-            br(),
-            uiOutput(ns("inference_results"))
+            # Keep the optional repeated-experiments demonstration in its
+            # own results view, rather than extending the original plot.
+            # Hidden tabs act as two full-width panels, switched by buttons.
+            tabsetPanel(
+                id = ns("dice_results_view"),
+                type = "hidden",
+                selected = "single",
+                tabPanel(
+                    title = "Single experiment",
+                    value = "single",
+                    card(
+                        card_header("Observed data"),
+                        plotOutput(ns("dice_plot"), height = 350)
+                    ),
+                    br(),
+                    uiOutput(ns("inference_results")),
+                    uiOutput(ns("coverage_controls_ui"))
+                ),
+                tabPanel(
+                    title = "Repeated confidence intervals",
+                    value = "coverage",
+                    card(
+                        card_header("Repeated confidence intervals"),
+                        div(
+                            style = "display:flex;gap:10px;flex-wrap:wrap;",
+                            actionButton(
+                                ns("back_to_single"),
+                                "Back to single experiment",
+                                class = "btn-secondary"
+                            ),
+                            actionButton(
+                                ns("rerun_coverage"),
+                                "Run another 100 experiments",
+                                class = "btn-primary",
+                                style = paste0(
+                                    "background-color:", pal_roll,
+                                    ";border-color:", pal_roll, ";"
+                                )
+                            )
+                        )
+                    ),
+                    br(),
+                    uiOutput(ns("coverage_results_ui"))
+                )
+            )
         ),
 
         # -------------------------------------------------
@@ -482,7 +537,8 @@ chapter5_server <- function(id) {
             bootstrap_p = NULL,
             se = NULL,
             summary_active = FALSE,
-            reveal_true = FALSE
+            reveal_true = FALSE,
+            coverage_results = NULL
         )
 
 
@@ -695,11 +751,6 @@ chapter5_server <- function(id) {
                                     median(reg_state$data$points_half1)
                                 ),
                                 step = 1
-                            ),
-
-                            p(
-                                style = "font-size:0.9em;color:#777;",
-                                "Move the slider to explore predictions from the fitted model."
                             )
                         )
                     },
@@ -1261,6 +1312,7 @@ chapter5_server <- function(id) {
 
             rv$summary_active <- FALSE
             rv$reveal_true <- FALSE
+            rv$coverage_results <- NULL
         })
 
 
@@ -1280,6 +1332,7 @@ chapter5_server <- function(id) {
             rv$bootstrap_p <- NULL
             rv$se <- NULL
             rv$summary_active <- FALSE
+            rv$coverage_results <- NULL
         })
 
 
@@ -1289,6 +1342,7 @@ chapter5_server <- function(id) {
 
         observeEvent(input$restart, {
 
+            updateTabsetPanel(session, "dice_results_view", selected = "single")
             new_seed <- sample(1:999, 1)
 
             updateNumericInput(
@@ -1306,6 +1360,7 @@ chapter5_server <- function(id) {
             rv$se <- NULL
             rv$summary_active <- FALSE
             rv$reveal_true <- FALSE
+            rv$coverage_results <- NULL
         })
 
 
@@ -1328,11 +1383,11 @@ chapter5_server <- function(id) {
         run_dice_bootstrap <- function() {
             req(rv$dice, rv$p_hat)
             n <- length(rv$dice)
-            B <- 5000L
-            rv$bootstrap_p <- replicate(
-                B,
-                mean(sample(rv$dice, size = n, replace = TRUE) == 6)
-            )
+            B <- dice_bootstrap_B
+            # Conditional on the original six-proportion, resampling
+            # dice outcomes gives a Binomial(n, p_hat) six-count.
+            # This is faster than drawing full dice samples B times.
+            rv$bootstrap_p <- rbinom(B, size = n, prob = rv$p_hat) / n
             rv$se <- sd(rv$bootstrap_p)
         }
 
@@ -1388,13 +1443,192 @@ chapter5_server <- function(id) {
             tail_count <- min(lower_count, upper_count)
             B_used <- length(errors)
 
-            # Equal-tailed, two-sided bootstrap test, corresponding to
-            # the basic interval obtained by inverting error quantiles.
+            # Plain simulated-tail proportion. If the smaller tail has
+            # zero hits, display a resolution limit instead of P = 0.
             list(
                 p_value = min(1, 2 * tail_count / B_used),
                 tail_count = tail_count,
                 B = B_used
             )
+        })
+
+        # =====================================================
+        # OPTIONAL COVERAGE DEMONSTRATION: 100 REPEATED EXPERIMENTS
+        # =====================================================
+
+        # This control is not part of the original single-experiment flow.
+        # It appears only once the user has seen the interval and the truth.
+        output$coverage_controls_ui <- renderUI({
+            req(input$topic == "Inference")
+            if (!isTRUE(rv$summary_active) || !isTRUE(rv$reveal_true)) {
+                return(NULL)
+            }
+
+            card(
+                card_header("Repeated experiments"),
+                actionButton(
+                    session$ns("run_coverage"),
+                    "Run 100 repeated experiments",
+                    class = "btn-primary",
+                    style = paste0(
+                        "background-color:", pal_roll,
+                        ";border-color:", pal_roll, ";"
+                    )
+                )
+            )
+        })
+
+        run_coverage_demo <- function() {
+            req(
+                input$topic == "Inference",
+                isTRUE(rv$summary_active),
+                isTRUE(rv$reveal_true),
+                rv$n, rv$p_true_used
+            )
+
+            M <- 100L
+            B <- dice_bootstrap_B
+            n <- rv$n
+            theta <- rv$p_true_used
+            level <- input$conf
+            alpha <- 1 - level
+
+            # A fresh seed makes each button press a new demonstration;
+            # storing it also makes the generated R code reproducible.
+            simulation_seed <- sample.int(1000000000L, 1L)
+            set.seed(simulation_seed)
+
+            # In each repetition, generate a fresh dataset. Conditional on
+            # its observed six-proportion p_hat, resampling dice outcomes
+            # with replacement gives a Binomial(n, p_hat) six-count.
+            intervals <- t(replicate(M, {
+                sixes <- rbinom(1L, size = n, prob = theta)
+                p_hat <- sixes / n
+                bootstrap_p <- rbinom(B, size = n, prob = p_hat) / n
+                error_limits <- quantile(
+                    bootstrap_p - p_hat,
+                    probs = c(alpha / 2, 1 - alpha / 2),
+                    names = FALSE
+                )
+                ci <- p_hat - rev(error_limits)
+                c(lower = ci[1], upper = ci[2], estimate = p_hat)
+            }))
+
+            results <- data.frame(
+                experiment = seq_len(M),
+                lower = intervals[, "lower"],
+                upper = intervals[, "upper"],
+                estimate = intervals[, "estimate"]
+            )
+            results$contains <- results$lower <= theta &
+                results$upper >= theta
+
+            rv$coverage_results <- list(
+                intervals = results,
+                theta = theta,
+                n = n,
+                level = level,
+                M = M,
+                B = B,
+                seed = simulation_seed
+            )
+        }
+
+        # The first click both runs the simulation and opens its dedicated view.
+        observeEvent(input$run_coverage, {
+            run_coverage_demo()
+            updateTabsetPanel(session, "dice_results_view", selected = "coverage")
+        })
+
+        # Repeat from the dedicated view, without returning to the first plot.
+        observeEvent(input$rerun_coverage, {
+            run_coverage_demo()
+        })
+
+        # Return without losing the original single-experiment results.
+        observeEvent(input$back_to_single, {
+            updateTabsetPanel(session, "dice_results_view", selected = "single")
+        })
+
+        # Avoid displaying a previously calculated coverage plot at a
+        # different confidence level. The user can rerun it if desired.
+        observeEvent(input$conf, {
+            rv$coverage_results <- NULL
+        }, ignoreInit = TRUE)
+
+        output$coverage_results_ui <- renderUI({
+            req(input$topic == "Inference")
+            result <- rv$coverage_results
+            if (is.null(result)) {
+                return(NULL)
+            }
+
+            n_covered <- sum(result$intervals$contains)
+            percentage <- 100 * n_covered / result$M
+
+            card(
+                card_header("Coverage results"),
+                h4(sprintf(
+                    "%d of %d intervals contained the true probability (%.0f%%)",
+                    n_covered, result$M, percentage
+                )),
+                p(sprintf(
+                    "%d rolls per experiment | %.1f%% confidence level | True probability: %s",
+                    result$n, 100 * result$level, fmt3(result$theta)
+                )),
+                plotOutput(session$ns("coverage_plot"), height = 560)
+            )
+        })
+
+        output$coverage_plot <- renderPlot({
+            result <- rv$coverage_results
+            req(result)
+            d <- result$intervals
+            d$status <- factor(
+                ifelse(d$contains, "Contains true value", "Misses true value"),
+                levels = c("Contains true value", "Misses true value")
+            )
+
+            ggplot(d, aes(y = experiment)) +
+                geom_vline(
+                    xintercept = result$theta,
+                    colour = pal_reveal,
+                    linewidth = 1.05
+                ) +
+                geom_segment(
+                    aes(x = lower, xend = upper, yend = experiment,
+                        colour = status),
+                    linewidth = 0.9
+                ) +
+                geom_point(
+                    aes(x = estimate),
+                    colour = "#53606A", size = 0.65, alpha = 0.75
+                ) +
+                scale_colour_manual(
+                    values = c(
+                        "Contains true value" = pal_blue,
+                        "Misses true value" = pal_red
+                    ),
+                    drop = FALSE, name = NULL
+                ) +
+                scale_y_continuous(
+                    breaks = c(1, 25, 50, 75, 100),
+                    limits = c(0.5, 100.5)
+                ) +
+                scale_x_continuous(
+                    breaks = scales::breaks_pretty(n = 6)
+                ) +
+                labs(
+                    x = "Probability of rolling a six",
+                    y = "Experiment",
+                    caption = "Orange vertical line: true probability"
+                ) +
+                theme_minimal(base_size = 12) +
+                theme(
+                    panel.grid.minor = element_blank(),
+                    legend.position = "bottom",
+                    plot.caption = element_text(colour = "#687788")
+                )
         })
 
         # =====================================================
@@ -1442,10 +1676,8 @@ chapter5_server <- function(id) {
                     code <- paste0(
                         code,
                         "\n## Inference summary\n",
-                        "B <- 5000L\n",
-                        "bootstrap_p <- replicate(\n",
-                        "    B, mean(sample(dice, n, replace = TRUE) == 6)\n",
-                        ")\n",
+                        "B <- ", dice_bootstrap_B, "L\n",
+                        "bootstrap_p <- rbinom(B, n, p_hat) / n\n",
                         "se <- sd(bootstrap_p)\n",
                         "errors <- bootstrap_p - p_hat\n",
                         "alpha <- 1 - ", input$conf, "\n",
@@ -1455,8 +1687,40 @@ chapter5_server <- function(id) {
                         "observed_error <- p_hat - 1/6\n",
                         "lower_count <- sum(errors <= observed_error)\n",
                         "upper_count <- sum(errors >= observed_error)\n",
-                        "p_value <- min(1, 2 * min(lower_count, upper_count) / B)\n",
-                        "se\nci_basic\np_value"
+                        "tail_count <- min(lower_count, upper_count)\n",
+                        "p_value <- min(1, 2 * tail_count / B)\n",
+                        "p_value_label <- if (tail_count == 0L) {\n",
+                        "    paste0('< ', format(2 / B, scientific = FALSE))\n",
+                        "} else {\n",
+                        "    format.pval(p_value, digits = 3, eps = 0)\n",
+                        "}\n",
+                        "se\nci_basic\np_value_label"
+                    )
+                }
+
+                if (!is.null(rv$coverage_results)) {
+                    demo <- rv$coverage_results
+                    code <- paste0(
+                        code,
+                        "\n\n## Confidence interval coverage: 100 new experiments\n",
+                        "set.seed(", demo$seed, ")\n",
+                        "M <- ", demo$M, "L\n",
+                        "B <- ", demo$B, "L\n",
+                        "n <- ", demo$n, "L\n",
+                        "theta <- ", format(demo$theta, digits = 15), "\n",
+                        "level <- ", format(demo$level, digits = 15), "\n",
+                        "alpha <- 1 - level\n",
+                        "intervals <- t(replicate(M, {\n",
+                        "    p_hat <- rbinom(1L, n, theta) / n\n",
+                        "    bootstrap_p <- rbinom(B, n, p_hat) / n\n",
+                        "    errors <- bootstrap_p - p_hat\n",
+                        "    limits <- quantile(errors, c(alpha/2, 1 - alpha/2))\n",
+                        "    ci <- p_hat - rev(limits)\n",
+                        "    c(lower = ci[1], upper = ci[2], estimate = p_hat)\n",
+                        "}))\n",
+                        "covered <- intervals[, 'lower'] <= theta &\n",
+                        "           intervals[, 'upper'] >= theta\n",
+                        "sum(covered)  # Intervals containing the true probability\n"
                     )
                 }
 
@@ -1587,8 +1851,7 @@ chapter5_server <- function(id) {
                 # Approximate two-sided test from the bootstrap errors.
                 p_test <- bootstrap_p_test()
                 p_label <- if (p_test$tail_count == 0L) {
-                    paste0("Too small to estimate reliably with ",
-                           p_test$B, " resamples; increase B")
+                    paste0("< ", format(2 / p_test$B, scientific = FALSE))
                 } else {
                     format.pval(p_test$p_value, digits = 3, eps = 0)
                 }
