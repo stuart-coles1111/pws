@@ -329,15 +329,15 @@ chapter6_ui <- function(id) {
                 h5("Interpreting the results"),
 
                 p(
-                    "The Explorer simulates repeated samples using the ",
-                    "observed win proportions and displays the resulting ",
-                    "differences."
+                    "The Explorer uses a parametric bootstrap to simulate ",
+                    "match results from the estimated win probabilities ",
+                    "and examines the resulting differences."
                 ),
 
                 p(
-                    "The confidence interval describes uncertainty under ",
-                    "the simulation model. It does not establish why any ",
-                    "observed difference occurred."
+                    "A basic bootstrap confidence interval is calculated ",
+                    "from the simulated estimation errors. It describes ",
+                    "uncertainty under the model, not why a difference arose."
                 ),
 
                 p(
@@ -750,8 +750,6 @@ chapter6_server <- function(id) {
                 paste(m, "specific people,\nany date"),
                 paste0("At least ", m, " share a birthday\n(group of ", n1, ")"),
                 paste0("At least ", m, " share a birthday\n(group of ", n2, ")")
-
-
             )
 
             probabilities <- c(
@@ -820,12 +818,15 @@ chapter6_server <- function(id) {
             se <- sd(d)
             estimate <- p1 - p2
 
-            qv <- qnorm((1 + input$alpha) / 2)
-
-            ci <- c(
-                mean(d) - qv * se,
-                mean(d) + qv * se
-            )
+            # Basic bootstrap interval: invert the simulated estimation errors.
+            # input$alpha stores the confidence level (e.g. 0.95).
+            bootstrap_errors <- d - estimate
+            tail_probability <- 1 - input$alpha
+            error_limits <- unname(quantile(
+                bootstrap_errors,
+                probs = c(tail_probability / 2, 1 - tail_probability / 2)
+            ))
+            ci <- estimate - rev(error_limits)
 
             list(
                 type = "prop",
@@ -1085,20 +1086,26 @@ chapter6_server <- function(id) {
             }
 
             paste0(
-                "# Difference in proportions\n\n",
+                "# BBC versus ITV: basic parametric bootstrap interval\n\n",
                 "set.seed(", a$seed, ")\n",
                 "wins <- c(", a$count1, ", ", a$count2, ")\n",
                 "matches <- c(", a$trial1, ", ", a$trial2, ")\n",
-                "alpha <- ", a$alpha, "\n\n",
+                "confidence <- ", a$alpha, "\n\n",
                 "p <- wins / matches\n",
+                "estimate <- p[1] - p[2]\n",
                 "nsim <- 5000\n",
                 "s1 <- rbinom(nsim, matches[1], p[1]) / matches[1]\n",
                 "s2 <- rbinom(nsim, matches[2], p[2]) / matches[2]\n",
                 "d <- s1 - s2\n",
                 "se <- sd(d)\n",
-                "ci <- mean(d) + c(-1, 1) * ",
-                "qnorm((1 + alpha) / 2) * se\n",
-                "ci"
+                "# Bootstrap errors and their central limits\n",
+                "errors <- d - estimate\n",
+                "tail_probability <- 1 - confidence\n",
+                "limits <- quantile(errors,\n",
+                "    c(tail_probability / 2, 1 - tail_probability / 2),\n",
+                "    names = FALSE)\n",
+                "ci_basic <- estimate - rev(limits)\n",
+                "list(estimate = estimate, se = se, ci_basic = ci_basic)"
             )
         })
 
@@ -1216,7 +1223,7 @@ chapter6_server <- function(id) {
                         ) +
                         theme_minimal(base_size = 14) +
                         labs(
-                            x = "Difference in simulated proportions",
+                            x = "Simulated difference in win proportions (BBC - ITV)",
                             y = "Frequency"
                         )
                 )
@@ -1391,7 +1398,7 @@ chapter6_server <- function(id) {
 
                         p(
                             sprintf(
-                                "%.0f%% confidence interval: [%.3f, %.3f]",
+                                "%.0f%% basic bootstrap confidence interval: [%.3f, %.3f]",
                                 100 * a$alpha,
                                 a$ci[1],
                                 a$ci[2]
