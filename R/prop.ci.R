@@ -18,38 +18,81 @@
 #'
 
 
-prop.ci <- function(count = 522, trials = 1000, alpha = 0.95, nsim = 10000, tails=TRUE, seed = NULL, ci_lim = NULL){
 
-    if(!is.null(seed)) set.seed(seed)
+prop.ci <- function(count = 522, trials = 1000, alpha = 0.95,
+                    nsim = 10000, tails = TRUE, seed = NULL,
+                    ci_lim = NULL) {
 
-    p_est <- count/trials
+    if (!is.null(seed))
+        set.seed(seed)
 
-    sim_data <- lapply(1:nsim, function(x) sample(c(0, 1), trials, replace=T, prob = c(1 - p_est, p_est)) %>% mean)  %>% unlist %>% data.frame
+    p_est <- count / trials
 
-    colnames(sim_data) <- "sim_data"
+    # Parametric bootstrap: simulate proportions from Binomial(trials, p_est).
+    bootstrap_estimates <- rbinom(nsim, size = trials, prob = p_est) / trials
 
-    f1 <- ggplot2::ggplot(sim_data, ggplot2::aes(sim_data)) + ggplot2::geom_histogram(fill="lightblue", bins=10, colour="black",
-                                                                                       ggplot2::aes(y = ggplot2::after_stat(density))) +
-        ggplot2::xlab(paste0("Proportion of ", ifelse(tails, "Tails", "Heads"))) + ggplot2::ylab("Probability density")
+    # Basic bootstrap confidence interval.
+    bootstrap_errors <- bootstrap_estimates - p_est
 
-    m <- mean(sim_data$sim_data)
-    s <- sd(sim_data$sim_data)
-    qv <- qnorm((1 + alpha)/2)
-    ci <- c(m - qv*s, m + qv*s)
+    error_limits <- quantile(
+        bootstrap_errors,
+        probs = c((1 - alpha) / 2, (1 + alpha) / 2),
+        names = FALSE
+    )
 
-    l <- ci[1]
-    u <- ci[2]
+    ci <- p_est - rev(error_limits)
 
-    df <- data.frame(x = 1, l = l, m = m,u = u)
-    f2 <- ggplot2::ggplot(df) + ggplot2::geom_errorbar(ggplot2::aes(x = x, ymin = l, ymax = u), width = 0.1)  +
-        ggplot2::geom_point(ggplot2::aes(x,m), size=2, colour = "steelblue")  + ggplot2::theme(axis.title.y = ggplot2::element_blank(),
-                                                                    axis.text.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(),
-                                                                    axis.line.y = ggplot2::element_blank()) + ggplot2::coord_flip() +
-        ggplot2::ylab(latex2exp::TeX("$p$")) + ggplot2::xlim(0.5, 1.5)
+    # Bootstrap estimate of the standard error.
+    s <- sd(bootstrap_estimates)
 
-    if(!is.null(ci_lim)) f2 <- f2 + ylim(ci_lim)
+    # Histogram of bootstrap estimates.
+    sim_data <- data.frame(sim_data = bootstrap_estimates)
 
-    gridExtra::grid.arrange(f1, f2, ncol=2)
+    f1 <- ggplot2::ggplot(sim_data, ggplot2::aes(x = sim_data)) +
+        ggplot2::geom_histogram(
+            ggplot2::aes(y = ggplot2::after_stat(density)),
+            fill = "lightblue",
+            bins = 10,
+            colour = "black"
+        ) +
+        ggplot2::xlab(
+            paste0("Proportion of ", ifelse(tails, "Tails", "Heads"))
+        ) +
+        ggplot2::ylab("Probability density")
+
+    # Confidence interval plot, centred on the observed estimate.
+    df <- data.frame(
+        x = 1,
+        l = ci[1],
+        m = p_est,
+        u = ci[2]
+    )
+
+    f2 <- ggplot2::ggplot(df) +
+        ggplot2::geom_errorbar(
+            ggplot2::aes(x = x, ymin = l, ymax = u),
+            width = 0.1
+        ) +
+        ggplot2::geom_point(
+            ggplot2::aes(x = x, y = m),
+            size = 2,
+            colour = "steelblue"
+        ) +
+        ggplot2::theme(
+            axis.title.y = ggplot2::element_blank(),
+            axis.text.y = ggplot2::element_blank(),
+            axis.ticks.y = ggplot2::element_blank(),
+            axis.line.y = ggplot2::element_blank()
+        ) +
+        ggplot2::coord_flip() +
+        ggplot2::ylab(latex2exp::TeX("$p$")) +
+        ggplot2::xlim(0.5, 1.5)
+
+    if (!is.null(ci_lim))
+        f2 <- f2 + ggplot2::ylim(ci_lim)
+
+    gridExtra::grid.arrange(f1, f2, ncol = 2)
+
     list(se = s, ci = ci)
 }
 
