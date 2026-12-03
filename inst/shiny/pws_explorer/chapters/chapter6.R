@@ -86,16 +86,6 @@ chapter6_ui <- function(id) {
                 ),
 
                 radioButtons(
-                    ns("birthday_method"),
-                    "Calculation method",
-                    choices = c(
-                        "Dynamic programming (exact)" = "dp",
-                        "Poisson approximation" = "poisson"
-                    ),
-                    selected = "dp"
-                ),
-
-                radioButtons(
                     ns("birthday_scale"),
                     "Display scale",
                     choices = c(
@@ -303,11 +293,6 @@ chapter6_ui <- function(id) {
                 p(
                     "Compare the probabilities for different group sizes ",
                     "and numbers of people sharing a birthday."
-                ),
-
-                p(
-                    "Dynamic programming calculates the probability more ",
-                    "directly, while the Poisson method provides an approximation."
                 )
             ),
 
@@ -756,22 +741,17 @@ chapter6_server <- function(id) {
                 n1 + 1
             )
 
-            if (input$birthday_method == "dp") {
-
-                p1 <- pws:::birthday_dp(n1, m)
-                p2 <- pws:::birthday_dp(n2, m)
-
-            } else {
-
-                p1 <- pws:::birthday_poisson(n1, m)
-                p2 <- pws:::birthday_poisson(n2, m)
-            }
+            # Use the exact calculation throughout.
+            p1 <- pws:::birthday_dp(n1, m)
+            p2 <- pws:::birthday_dp(n2, m)
 
             scenario_names <- c(
                 paste(m, "specific people,\nspecific date"),
                 paste(m, "specific people,\nany date"),
-                paste("Any", m, "in group of", n1),
-                paste("Any", m, "in group of", n2)
+                paste0("At least ", m, " share a birthday\n(group of ", n1, ")"),
+                paste0("At least ", m, " share a birthday\n(group of ", n2, ")")
+
+
             )
 
             probabilities <- c(
@@ -793,7 +773,9 @@ chapter6_server <- function(id) {
                 type = "birthday_context",
                 data = data,
                 probabilities = probabilities,
-                method = input$birthday_method,
+                match_size = m,
+                team_small = n1,
+                team_large = n2,
                 scale = input$birthday_scale
             )
         }
@@ -1086,20 +1068,18 @@ chapter6_server <- function(id) {
                 return(
                     paste0(
                         "# Non-classic birthday problem\n\n",
-                        "matches <- ", input$match_size, "\n",
+                        "matches <- ", a$match_size, "\n",
                         "groups <- c(",
-                        input$team_small, ", ",
-                        input$team_large, ")\n",
-                        "method <- '", a$method, "'\n\n",
-                        "# Use the selected birthday calculation function\n",
-                        "if (method == 'dp') {\n",
-                        "    probabilities <- sapply(groups, function(n) ",
-                        "birthday_dp(n, matches))\n",
-                        "} else {\n",
-                        "    probabilities <- sapply(groups, function(n) ",
-                        "birthday_poisson(n, matches))\n",
-                        "}\n",
-                        "probabilities"
+                        a$team_small, ", ",
+                        a$team_large, ")\n\n",
+                        "# Probabilities for the four scenarios (exact)\n",
+                        "probabilities <- c(\n",
+                        "    specific_people_specific_date = 1 / 365^matches,\n",
+                        "    specific_people_any_date = 1 / 365^(matches - 1),\n",
+                        "    any_in_team = pws:::birthday_dp(groups[1], matches),\n",
+                        "    any_in_company = pws:::birthday_dp(groups[2], matches)\n",
+                        ")\n\n",
+                        "cbind(probability = probabilities, one_in = 1 / probabilities)"
                     )
                 )
             }
