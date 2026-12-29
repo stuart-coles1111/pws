@@ -57,7 +57,7 @@ overview_page <- function(
                 ",
 
                 bslib::card_header(
-                    h3("📌 Activity Overview")
+                    h3("\U0001F4CC Activity Overview")
                 ),
 
                 bslib::card_body(
@@ -111,7 +111,7 @@ overview_page <- function(
 
 
                         bslib::card_header(
-                            h3("🧑 Individual implementation")
+                            h3("\U0001F9D1 Working individually")
                         ),
 
 
@@ -155,7 +155,7 @@ overview_page <- function(
 
 
                         bslib::card_header(
-                            h3("👥 Group implementation")
+                            h3("\U0001F465 Working in a group")
                         ),
 
 
@@ -189,7 +189,7 @@ overview_page <- function(
 
                 bslib::card_header(
 
-                    h3("❓ Questions to consider")
+                    h3("\u2753 Questions to consider")
 
                 ),
 

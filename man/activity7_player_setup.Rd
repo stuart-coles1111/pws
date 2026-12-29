@@ -7,7 +7,7 @@
 activity7_player_setup(nplayers = 32)
 }
 \arguments{
-\item{nplayer}{Number of players in tournament}
+\item{nplayers}{Number of players in tournament}
 }
 \value{
 character vector of names
@@ -16,6 +16,7 @@ character vector of names
 Simplifies data entry for Activity 7 in Chapter 7 of Playing With Statistics
 }
 \examples{
-activity7_player_setup(4) # enter data for tournament of 4 players
-
+\dontrun{
+activity7_player_setup(4)  # Console prompts for player names
+}
 }

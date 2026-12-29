@@ -9,6 +9,7 @@
 #'
 #' @source {https://www.football-data.co.uk/data.php}
 #' @examples
-#' mean(PL_points$points_half1) # Mean number of points in first half of season
-#' hist(PL_points$points_half2, col="lightblue", xlab= "Number of Points", main = "Histogram of second half of season points in Premier League matches") # histogram of all goals data
+#' mean(PL_points$points_half1)
+#' hist(PL_points$points_half2, col = "lightblue",
+#'      xlab = "Points", main = "Second-half-season points")
 "PL_points"

@@ -31,10 +31,10 @@ plot_bp <- function(nmax = 60, p_target = 0.5){
 
     required_n <- min(df$N[df$P >= p_target])
 
-    p <- ggplot(df, aes(N,P)) +
-        geom_point(colour="steelblue") +
-        geom_hline(yintercept=p_target, colour="red") +
-        geom_vline(xintercept=required_n,
+    p <- ggplot2::ggplot(df, ggplot2::aes(N,P)) +
+        ggplot2::geom_point(colour="steelblue") +
+        ggplot2::geom_hline(yintercept=p_target, colour="red") +
+        ggplot2::geom_vline(xintercept=required_n,
                    colour="red",
                    linetype=2)
 

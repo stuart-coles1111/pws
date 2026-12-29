@@ -12,6 +12,20 @@ activity8_run_app(
   nominal_stake = 100
 )
 }
+\arguments{
+\item{commission_max}{Maximum commission setting supplied to the Activity 8 app.}
+
+\item{bet_rate}{Betting-rate setting supplied to the app.}
+
+\item{bet_proportion}{Betting-proportion setting supplied to the app.}
+
+\item{pool_init}{Initial pool setting supplied to the app.}
+
+\item{nominal_stake}{Nominal stake setting supplied to the app.}
+}
+\value{
+Runs the Activity 8 Shiny application.
+}
 \description{
 Run Activity 8 app
 }

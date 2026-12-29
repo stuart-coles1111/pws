@@ -49,7 +49,7 @@ prop.diff <- function(counts = c(21, 9), trials = c(31, 23), alpha=.95, nsim =10
                                                                                                axis.line.y = ggplot2::element_blank()) + ggplot2:: coord_flip() +
         ggplot2::ylab(latex2exp::TeX("$\\Theta$")) + ggplot2::xlim(0.5, 1.5)
 
-    if(!is.null(ci_lim)) f2 <- f2 + ylim(ci_lim)
+    if(!is.null(ci_lim)) f2 <- f2 + ggplot2::ylim(ci_lim)
 
     arranged_plot <- gridExtra::grid.arrange(f1, f2, ncol=2)
     list(

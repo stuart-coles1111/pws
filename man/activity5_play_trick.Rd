@@ -27,6 +27,7 @@ player's card and prediction
 Card trick for Activity 5
 }
 \examples{
-activity5_play_trick()
-
+\dontrun{
+activity5_play_trick()  # Interactive card trick
+}
 }

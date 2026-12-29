@@ -2,8 +2,9 @@
 #' Executes simulation version of horse race app for Activity 8 in Playing With Statistics
 #'
 #' @examples
+#' \dontrun{
 #' activity8_run_app_sim()
-#'
+#' }
 #' @export
 #'
 

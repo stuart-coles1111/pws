@@ -7,8 +7,9 @@
 #'
 #' @returns  array of characters, one row per participant, one column per throw, derived from data entered at console
 #' @examples
-#' activity1_data_entry(5) # enter data when each participant has made just 5 imaginary throws of coin
-#'
+#' \dontrun{
+#' activity1_data_entry(5)  # Interactive console input
+#' }
 #' @export
 #'
 

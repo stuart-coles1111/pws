@@ -10,13 +10,11 @@
 
 #' @returns predicted xG and event info
 #' @examples
-#' xG_data <- xGsim()
+#' xG_data <- xGsim(n_data = 500, seed = 99)
 #' xG_model <- xGfit(xG_data)
-#' xGpred(xG_model, x= c(5, 15, -20, 7, -12),
-#'         y = c(10, 18, 6, 14, 25),
-#'         body = c("Head", "Head",
-#'             "Foot", "Foot", "Foot"))
-#'
+#' xGpred(xG_model, x = c(5, 15, -20, 7, -12),
+#'        y = c(10, 18, 6, 14, 25),
+#'        body = c("Head", "Head", "Foot", "Foot", "Foot"))
 #' @export
 #'
 xGpred <- function(xG_mod, x, y, body) {

@@ -27,7 +27,6 @@ Repeats the card trick simulation from
 the results.
 }
 \examples{
-trick_res <- activity5_trick_analysis()
+trick_res <- activity5_trick_analysis(nrep = 1000, seed = 1)
 trick_res$fail_prob
-
 }

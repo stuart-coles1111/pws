@@ -1,11 +1,11 @@
 #' Illustration of Effects of Data Dredging
 #'
-#' Data dredging example discussed in Chapter 7 of Playing With Statistics
+#' Data dredging example discussed in Chapter 6 of Playing With Statistics
 #'
 #' @param n_data number of rows of data
-#' @param n_games_per_match number of variables
+#' @param n_var number of candidate explanatory variables
 #' @param sig_x standard deviation of x values
-#' @param  sig_x standard deviation of y values
+#' @param sig_y standard deviation of y values
 #' @param seed seed to initialise randomisation
 #'
 #' @returns summary of most significant linear relationship between y and any of the x variables
@@ -37,6 +37,8 @@ data_dredge <- function(n_data = 100, n_var = 50, sig_x = 10, sig_y = 5, seed = 
         ggplot2::geom_hline(yintercept = mean(y), colour = "red") +
         ggplot2::theme(axis.title = ggplot2::element_text(face = "italic"))
     plot(p)
+
+    coef_table <- summary(stats::lm(y ~ x))$coefficients
 
     list(
         plot = p,

@@ -10,8 +10,9 @@
 #'
 #' @returns value of tournament winner and their win probability at point of estimation
 #' @examples
-#' activity7_run_tournament()
-#'
+#' \dontrun{
+#' activity7_run_tournament()  # Interactive tournament
+#' }
 #' @export
 #'
 #'
@@ -185,7 +186,7 @@ activity7_run_tournament <- function(nrounds = 5,
 
     pars <- optim(
         c(0, 0, 0, 0),
-        pws:::activity7_neg_log_lik,
+        activity7_neg_log_lik,
         dice_history = estimation_df
     )$par
 
@@ -229,7 +230,7 @@ activity7_run_tournament <- function(nrounds = 5,
                 away_colours_sim <- player_colours[players_away_sim]
 
                 results_sim <-
-                    pws:::activity7_round_sim_using_fits(
+                    activity7_round_sim_using_fits(
                         pars,
                         home_colours_sim,
                         away_colours_sim,

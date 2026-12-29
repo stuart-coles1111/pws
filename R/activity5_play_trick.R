@@ -8,8 +8,10 @@
 #' @param seed seed fo random number generator
 #'
 #' @returns  player's card and prediction
-#' @examples activity5_play_trick()
-#'
+#' @examples
+#' \dontrun{
+#' activity5_play_trick()  # Interactive card trick
+#' }
 #' @export
 #'
 #'

@@ -28,7 +28,7 @@ activity1_s2_analysis <- function(data_mat,
     x_range <- x_low:x_up
     x_range_ext <- (x_low - 1):x_up
     probs <-
-        lapply(x_range_ext, pws:::ht_max_run_cdf, n = n_throws) %>% unlist() %>% diff()
+        lapply(x_range_ext, ht_max_run_cdf, n = n_throws) %>% unlist() %>% diff()
     runs <-
         apply(data_mat, 1, function(x)
             rle(x)$lengths %>% max())
@@ -69,9 +69,9 @@ activity1_s2_analysis <- function(data_mat,
             ggplot2::labs(fill = "Probabilities")
     }
     plot(p)
-    true_mean <- pws:::mean_max_run_length(n_throws)
+    true_mean <- mean_max_run_length(n_throws)
     observed_mean <- mean(runs)
-    true_sd <- sqrt(pws:::var_max_run_length(n_throws))
+    true_sd <- sqrt(var_max_run_length(n_throws))
     observed_sd <- sd(runs)
     if (print_summary)
         list(

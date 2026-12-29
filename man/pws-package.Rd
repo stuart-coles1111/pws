@@ -4,9 +4,9 @@
 \name{pws-package}
 \alias{pws}
 \alias{pws-package}
-\title{pws: Playing With Statistics}
+\title{pws: Playing with Statistics}
 \description{
-Tools and data for Playing With Statistics. Includes match data derived from the engsoccerdata package.
+Tools and data for Playing with Statistics. Includes match data derived from the engsoccerdata package.
 }
 \author{
 \strong{Maintainer}: Stuart Coles \email{stuart.coles1111@gmail.com}

@@ -27,7 +27,6 @@ to illustrate sampling variability and the concept of a standard
 error.
 }
 \examples{
-trick_res <- activity5_trick_analysis()
+trick_res <- activity5_trick_analysis(nrep = 1000, seed = 1)
 activity5_prob_se(trick_res)
-
 }

@@ -56,7 +56,7 @@ binom_pois_approx <-
             plot <- ggplot2::ggplot(df, ggplot2::aes(x, Probability)) +
                 ggplot2::geom_bar(stat = "identity",
                          position = 'dodge2',
-                         fill = "lightblue")  + ylab("Probability")
+                         fill = "lightblue")  + ggplot2::ylab("Probability")
         }
         plot <- plot +
             ggplot2::facet_wrap(

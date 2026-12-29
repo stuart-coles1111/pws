@@ -188,7 +188,7 @@ ui <- page_navbar(
 
         group = tagList(
              p("The activity is intended to be completed individually before a group meeting. Participants should explore the game in both Manual and Auto modes,
-             as described in the Individual Implementation panel. During the meeting, discussion should focus on comparing strategies,
+             as described in the 'Working individually' panel. During the meeting, discussion should focus on comparing strategies,
                explaining different outcomes, and connecting these observations to the theoretical results presented in Section ?.? of Playing With Statistics."),
 
         ),

@@ -17,6 +17,6 @@ a data frame comparing the true and estimated coefficients.
 Fits a logistic regression model to data simulated by \code{xGsim()}.
 }
 \examples{
-xG_data <- xGsim()
+xG_data <- xGsim(n_data = 500, seed = 99)
 xGfit(xG_data)
 }

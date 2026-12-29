@@ -15,9 +15,8 @@
 #' @return A numeric value giving the estimated standard error.
 #'
 #' @examples
-#' trick_res <- activity5_trick_analysis()
+#' trick_res <- activity5_trick_analysis(nrep = 1000, seed = 1)
 #' activity5_prob_se(trick_res)
-#'
 #' @export
 activity5_prob_se <- function(trick_res, n_resample = 1000, seed = NULL){
 

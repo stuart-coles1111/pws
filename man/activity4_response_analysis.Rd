@@ -26,11 +26,11 @@ activity4_response_analysis(
 
 \item{lines}{add lines to plots}
 
+\item{final_score_only}{Show only the final-score plot (TRUE/FALSE).}
+
 \item{dp}{decimal places for score}
 
 \item{print_score}{print score to console (TRUE/FALSE)}
-
-\item{final}{show plot for final score only (TRUE/FALSE)}
 }
 \value{
 graphical analysis of score for quiz question
@@ -39,6 +39,6 @@ graphical analysis of score for quiz question
 Analyses response for a single question in Activity 4 of Playing With Statistics
 }
 \examples{
-activity4_response_analysis(150, 20, activity4_quiz_answers$Answer[1], lines = T) # analysis of answer to question 1 of quiz
-
+activity4_response_analysis(150, 20, activity4_quiz_answers$Answer[1],
+                            lines = TRUE)
 }

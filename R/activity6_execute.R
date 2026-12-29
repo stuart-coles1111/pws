@@ -4,11 +4,13 @@
 #'
 #' @param rand randomise settings? (TRUE/FALSE)
 #' @param seed Value of seed for random number generator
+#' @param wr World-record ski-jump distance (metres).
 #'
 #' @returns  NULL
 #' @examples
-#' activity6_execute()
-#'
+#' \dontrun{
+#' activity6_execute()  # Interactive ski-jumping game
+#' }
 #' @export
 #'
 #'
@@ -32,6 +34,8 @@ activity6_execute <- function(rand = FALSE, seed = NULL, wr = 254.5){
 
 
 
+    oldw <- getOption("warn")
+    on.exit(options(warn = oldw), add = TRUE)
     options(warn = -1)
     bank_0 <- 10
     data_cost <- 10
@@ -70,7 +74,7 @@ activity6_execute <- function(rand = FALSE, seed = NULL, wr = 254.5){
 
 
     if(ndata_1 > 0) {
-        d1 <- pws:::mski_sim(ndata_1, weight = weight, mu = mu, sd = sd)
+        d1 <- mski_sim(ndata_1, weight = weight, mu = mu, sd = sd)
         cat('\nThese are your data:\n')
         print(d1)
         d1_r <- reshape2::melt(d1, id.vars = c("Jump_Length"))
@@ -159,7 +163,7 @@ activity6_execute <- function(rand = FALSE, seed = NULL, wr = 254.5){
     cat("\n")
     go <- readline(prompt = "Press any key for training jump\n")
 
-    j1 <- pws:::ski_jump(c(tech_spend1, mat_spend1, fit_spend1), njump = 1, weight = weight, mu = mu, sd = sd)
+    j1 <- ski_jump(c(tech_spend1, mat_spend1, fit_spend1), njump = 1, weight = weight, mu = mu, sd = sd)
     cat('Your training jump distance is...\n \n', j1, ' metres',fill = T)
 
     cat("\n")
@@ -191,7 +195,7 @@ activity6_execute <- function(rand = FALSE, seed = NULL, wr = 254.5){
     }
 
 
-    d2 <- pws:::mski_sim(ndata_2, weight = weight, mu = mu, sd = sd)
+    d2 <- mski_sim(ndata_2, weight = weight, mu = mu, sd = sd)
     d2_r <- reshape2::melt(rbind(d1,d2), id.vars = c("Jump_Length"))
     colnames(d2_r)[3] <- "Value"
 
@@ -298,7 +302,7 @@ activity6_execute <- function(rand = FALSE, seed = NULL, wr = 254.5){
 
     go <- readline(prompt = "Press any key for competition jump\n")
 
-    j2 <- pws:::ski_jump(c(tech_spend1 + tech_spend2, mat_spend1 + mat_spend2, fit_spend1 + fit_spend2), njump = 1,  weight = weight, mu = mu, sd = sd)
+    j2 <- ski_jump(c(tech_spend1 + tech_spend2, mat_spend1 + mat_spend2, fit_spend1 + fit_spend2), njump = 1,  weight = weight, mu = mu, sd = sd)
     cat('Your competition jump distance is...', j2, ' metres', fill = T)
 
     cat("\n")

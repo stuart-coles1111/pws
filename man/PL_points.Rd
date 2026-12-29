@@ -19,7 +19,8 @@ PL_points
 Points obtained by each team in Premier League fixtures from season 1995/96 to 2025/26
 }
 \examples{
-mean(PL_points$points_half1) # Mean number of points in first half of season
-hist(PL_points$points_half2, col="lightblue", xlab= "Number of Points", main = "Histogram of second half of season points in Premier League matches") # histogram of all goals data
+mean(PL_points$points_half1)
+hist(PL_points$points_half2, col = "lightblue",
+     xlab = "Points", main = "Second-half-season points")
 }
 \keyword{datasets}

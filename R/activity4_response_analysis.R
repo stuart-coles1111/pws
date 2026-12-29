@@ -7,14 +7,14 @@
 #' @param Theta true answer (if data not NULL, just give index of dataset)
 #' @param alpha probability of interval
 #' @param lines add lines to plots
-#' @param final show plot for final score only (TRUE/FALSE)
+#' @param final_score_only Show only the final-score plot (TRUE/FALSE).
 #' @param dp decimal places for score
 #' @param print_score print score to console (TRUE/FALSE)
 #'
 #' @returns graphical analysis of score for quiz question
 #' @examples
-#' activity4_response_analysis(150, 20, activity4_quiz_answers$Answer[1], lines = T) # analysis of answer to question 1 of quiz
-#'
+#' activity4_response_analysis(150, 20, activity4_quiz_answers$Answer[1],
+#'                             lines = TRUE)
 #' @export
 #'
 #'
@@ -47,7 +47,7 @@ activity4_response_analysis <- function(G,
             ggplot2::ggtitle(
                 bquote(paste("Normal Score: ", mu, " = ", .(G), ", s = ", .(S)))
             ) +
-            pws:::shade_curve(m, G - S, G + S, fill = "lightblue") +
+            shade_curve(m, G - S, G + S, fill = "lightblue") +
             ggplot2::xlim(min(x), max(x)) +
             ggplot2::theme(axis.text = ggplot2::element_text(size = 12),
                                          axis.title = ggplot2::element_text(size = 14)) +
@@ -69,11 +69,11 @@ activity4_response_analysis <- function(G,
         p1 <-
             ggplot2::ggplot(ggplot2::aes(x = x, y = y), data = m) +
             ggplot2::geom_line(colour = "indianred4") +
-            ggplot2::xlab(expression(theta)) + ylab('') +
+            ggplot2::xlab(expression(theta)) + ggplot2::ylab('') +
             ggplot2::ggtitle(
                 bquote(paste("Normal Score: ", mu, " = ", .(G), ", s = ", .(S)))
             ) +
-            pws:::shade_curve(m, G - S, G + S, fill = "lightblue") +
+            shade_curve(m, G - S, G + S, fill = "lightblue") +
             ggplot2::xlim(min(x), max(x)) +
             ggplot2::theme(axis.text = ggplot2::element_text(size = 12),
                   axis.title = ggplot2::element_text(size = 14))

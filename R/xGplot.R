@@ -7,7 +7,7 @@
 #' @param plotlim axis limit for plotting
 #' @returns plots showing fitted xG values and data for simulated xG data
 #' @examples
-#' xG_data <- xGsim(n_data = 10000, seed = 99)
+#' xG_data <- xGsim(n_data = 500, seed = 99)
 #' xGplot(xG_data)
 #' @export
 #'

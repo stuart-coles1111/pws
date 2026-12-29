@@ -10,11 +10,14 @@ activity6_execute(rand = FALSE, seed = NULL, wr = 254.5)
 \item{rand}{randomise settings? (TRUE/FALSE)}
 
 \item{seed}{Value of seed for random number generator}
+
+\item{wr}{World-record ski-jump distance (metres).}
 }
 \description{
 Individual execution of Activity 6 of Playing With Statistics
 }
 \examples{
-activity6_execute()
-
+\dontrun{
+activity6_execute()  # Interactive ski-jumping game
+}
 }

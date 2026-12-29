@@ -58,7 +58,7 @@ show_two_cards <- function(number1, suite1,
     grid::grid.raster(ras2, width = grid::unit(1, "npc"), height = grid::unit(1, "npc"))
 
     if(!is.null(card_num2)) {
-        ggrid::rid.text(
+        grid::grid.text(
             paste0("Card number ", card_num2),
             y = grid::unit(1, "npc") + grid::unit(0.05, "npc"),
             gp = grid::gpar(fontsize = 12, fontface = "bold")

@@ -83,7 +83,7 @@ activity7_simulate <- function(
     print(estimation_df[, 1:5])
 
     results <-
-        pws:::activity7_round_sim(
+        activity7_round_sim(
             home_colours,
             away_colours,
             n_games_per_match = n_games_per_match
@@ -137,7 +137,7 @@ activity7_simulate <- function(
         print(round_df[, 1:5])
 
         results <-
-            pws:::activity7_round_sim(
+            activity7_round_sim(
                 home_colours,
                 away_colours,
                 n_games_per_match = n_games_per_match
@@ -181,7 +181,7 @@ activity7_simulate <- function(
     pars <-
         optim(
             c(0, 0, 0, 0),
-            pws:::activity7_neg_log_lik,
+            activity7_neg_log_lik,
             dice_history = estimation_df
         )$par
 
@@ -225,7 +225,7 @@ activity7_simulate <- function(
             away_colours_sim <- player_colours[players_away_sim]
 
             results_sim <-
-                pws:::activity7_round_sim_using_fits(
+                activity7_round_sim_using_fits(
                     pars,
                     home_colours_sim,
                     away_colours_sim,
@@ -283,7 +283,7 @@ activity7_simulate <- function(
         print(round_df[, 1:5])
 
         results <-
-            pws:::activity7_round_sim(
+            activity7_round_sim(
                 home_colours,
                 away_colours,
                 n_games_per_match = n_games_per_match

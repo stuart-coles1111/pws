@@ -2,8 +2,9 @@
 #' Executes app for Activity 4 in Playing With Statistics
 #'
 #' @examples
+#' \dontrun{
 #' activity4_run_app()
-#'
+#' }
 #' @export
 #'
 activity4_run_app <- function() {

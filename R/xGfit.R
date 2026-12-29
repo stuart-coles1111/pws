@@ -9,7 +9,7 @@
 #' @return A list with `model`, the fitted logistic regression, and `summary`,
 #'   a data frame comparing the true and estimated coefficients.
 #' @examples
-#' xG_data <- xGsim()
+#' xG_data <- xGsim(n_data = 500, seed = 99)
 #' xGfit(xG_data)
 #' @export
 #'

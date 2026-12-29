@@ -5,7 +5,6 @@
 #'
 #' @param n_rolls Maximum number of dice rolls
 #' @param nrep Number of repetitions for each experiment
-#' @param ncol Number of columns for plots
 #'
 #' @returns  Series of cumulative running means of dice scores in each experiment
 #' @examples

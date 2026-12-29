@@ -27,7 +27,7 @@ goals_sim <- function(n_sim = 10000,
         set.seed(seed)
     res <- lapply(
         1:n_sim,
-        pws:::game_goals_sim,
+        game_goals_sim,
         pois_mean = pois_mean,
         mu = mu,
         phi = phi

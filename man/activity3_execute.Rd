@@ -18,6 +18,7 @@ summary information from execution of Activity 3
 Individual execution of Activity 3 of Playing With Statistics
 }
 \examples{
-activity3_execute()
-
+\dontrun{
+activity3_execute()  # Interactive betting game
+}
 }

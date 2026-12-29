@@ -26,6 +26,6 @@ list containing
 Analyses response for a set of questions in Activity 4 of Playing With Statistics
 }
 \examples{
-team1_score  <- subset(activity4_responses_sm,team == 1)
-quiz_score_matrix(team1_score, activity4_quiz_answers) #scores per question and total score for team 1
+team1_score <- subset(activity4_responses_sm, team == 1)
+activity4_matrix_analysis(team1_score, activity4_quiz_answers)
 }

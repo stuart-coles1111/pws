@@ -9,17 +9,19 @@ data_dredge(n_data = 100, n_var = 50, sig_x = 10, sig_y = 5, seed = NULL)
 \arguments{
 \item{n_data}{number of rows of data}
 
-\item{sig_x}{standard deviation of y values}
+\item{n_var}{number of candidate explanatory variables}
+
+\item{sig_x}{standard deviation of x values}
+
+\item{sig_y}{standard deviation of y values}
 
 \item{seed}{seed to initialise randomisation}
-
-\item{n_games_per_match}{number of variables}
 }
 \value{
 summary of most significant linear relationship between y and any of the x variables
 }
 \description{
-Data dredging example discussed in Chapter 7 of Playing With Statistics
+Data dredging example discussed in Chapter 6 of Playing With Statistics
 }
 \examples{
 data_dredge()

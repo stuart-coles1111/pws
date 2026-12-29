@@ -1,9 +1,9 @@
 Package: pws
-Title: Playing With Statistics
+Title: Playing with Statistics
 Version: 0.0.0.9000
 Authors@R: 
     person("Stuart", "Coles", , "stuart.coles1111@gmail.com", role = c("aut", "cre"))
-Description: Tools and data for Playing With Statistics.
+Description: Tools and data for Playing with Statistics.
     Includes match data derived from the engsoccerdata package.
 License: GPL (>= 3)
 Encoding: UTF-8
@@ -13,6 +13,7 @@ Depends:
 LazyData: true
 Imports: 
     bslib,
+    callr,
     crayon,
     dipsaus,
     dplyr,
@@ -22,11 +23,15 @@ Imports:
     gridExtra,
     gt,
     gtools,
+    htmltools,
+    httpuv,
+    httr,
     later,
     latex2exp,
     magick,
     magrittr,
     MASS,
+    openssl,
     patchwork,
     purrr,
     readr,
@@ -36,6 +41,7 @@ Imports:
     shiny,
     shinydashboard,
     shinyjs,
+    shinyWidgets,
     stringi,
     tibble,
     tidyr

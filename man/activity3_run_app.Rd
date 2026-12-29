@@ -12,6 +12,7 @@ Run  App 3
 Executes app for Activity 3 in Playing With Statistics
 }
 \examples{
+\dontrun{
 activity3_run_app()
-
+}
 }

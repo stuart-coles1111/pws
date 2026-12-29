@@ -13,6 +13,8 @@ A data frame with the following columns:
 \item{away_team}{Away team name}
 \item{home_goals}{Goals scored by home team}
 \item{away_goals}{Goals scored by away team}
+\item{goal_diff}{Home goals minus away goals}
+\item{total_goals}{Total goals scored by both teams}
 }
 }
 \source{
@@ -30,12 +32,9 @@ Data derived from the \code{EngSoccerData} package.
 Original data compiled by Tony Ladson and contributors.
 }
 \examples{
-
-mean(PL_goals$home_goals) # Find mean number of home goals over all fixtures
-
-subset(PL_goals$total_goals, PL_goals$season == "2023-2024") \%>\% mean # Find mean number of total goals over fixtures in 2023/24 season
-
-hist(PL_goals$goal_diff, col="lightblue", xlab= "Number of Goals", main = "Histogram of goal difference per game in Premier League Matches") # histogram of all goals data
-
+mean(PL_goals$home_goals)
+mean(PL_goals$total_goals[PL_goals$season == "2023-2024"])
+hist(PL_goals$goal_diff, col = "lightblue",
+     xlab = "Home minus away goals", main = "Premier League goal differences")
 }
 \keyword{datasets}

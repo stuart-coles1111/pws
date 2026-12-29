@@ -1,4 +1,11 @@
 #' Run Activity 8 app
+#'
+#' @param commission_max Maximum commission setting supplied to the Activity 8 app.
+#' @param bet_rate Betting-rate setting supplied to the app.
+#' @param bet_proportion Betting-proportion setting supplied to the app.
+#' @param pool_init Initial pool setting supplied to the app.
+#' @param nominal_stake Nominal stake setting supplied to the app.
+#' @return Runs the Activity 8 Shiny application.
 #' @export
 activity8_run_app <- function(
         commission_max = 0.2,
@@ -24,7 +31,7 @@ activity8_run_app <- function(
     # source app
     source(appDir, local = env)
 
-    # 🚨 THIS forces launch
+    # Launch the Shiny app using the configured UI and server.
     shiny::runApp(
         list(
             ui = env$ui,

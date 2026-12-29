@@ -30,6 +30,7 @@ value of tournament winner and their win probability at point of estimation
 Manage dice tournament in Activity 7 of Playing With Statistics
 }
 \examples{
-activity7_run_tournament()
-
+\dontrun{
+activity7_run_tournament()  # Interactive tournament
+}
 }

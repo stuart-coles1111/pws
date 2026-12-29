@@ -38,6 +38,5 @@ distribution and bootstrap resampling is used to estimate
 the standard error of the sample mean.
 }
 \examples{
-se_by_sample_size()
-
+se_by_sample_size(ns = c(10, 50, 100), n_resample = 100, seed = 1)
 }

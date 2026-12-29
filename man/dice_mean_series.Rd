@@ -10,8 +10,6 @@ dice_mean_series(n_rolls = 1000, nrep = 4)
 \item{n_rolls}{Maximum number of dice rolls}
 
 \item{nrep}{Number of repetitions for each experiment}
-
-\item{ncol}{Number of columns for plots}
 }
 \value{
 Series of cumulative running means of dice scores in each experiment
