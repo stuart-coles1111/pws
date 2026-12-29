@@ -18,33 +18,11 @@ league_position_plot <- function(
 ) {
 
 
+    # Team-major order matches the original row-by-row assembly.
     df_out <- data.frame(
-        position = NULL
+        team = rep(df[[1]], each = ncol(league_position)),
+        position = as.numeric(t(league_position))
     )
-
-    team_id <- seq_len(nrow(df))
-
-    for (i in team_id) {
-
-        df_team <- data.frame(
-
-            team = rep(
-                df[i, 1],
-                ncol(league_position)
-            ),
-
-            position =
-                as.numeric(
-                    league_position[i, ]
-                )
-
-        )
-
-        df_out <- rbind(
-            df_out,
-            df_team
-        )
-    }
 
     ggplot(
         df_out,
@@ -2522,90 +2500,53 @@ chapter8_server <- function(id) {
 
             output$generated_code <- renderText({
 
-                source_text <-
-                    switch(
-
-                        input$data_source,
-
-                        current = paste0(
-
-                            "teams <- PL25_pars$teams\n",
-
-                            "schedule <- PL26_schedule\n"
-
-                        ),
-
-                        previous = paste0(
-
-                            "teams <- PL24_pars$teams\n",
-
-                            "schedule <- PL25_schedule\n"
-
-                        ),
-
-                        upload = paste0(
-
-                            "teams <- read.csv(\"your_parameters.csv\")\n",
-
-                            "schedule <- read.csv(\"your_schedule.csv\")\n"
-
-                        )
-
+                source_text <- switch(
+                    input$data_source,
+                    current = paste0(
+                        "data('PL25_pars', package = 'pws')\n",
+                        "data('PL26_schedule', package = 'pws')\n",
+                        "teams <- PL25_pars$teams\n",
+                        "schedule <- PL26_schedule\n"
+                    ),
+                    previous = paste0(
+                        "data('PL24_pars', package = 'pws')\n",
+                        "data('PL25_schedule', package = 'pws')\n",
+                        "teams <- PL24_pars$teams\n",
+                        "schedule <- PL25_schedule\n"
+                    ),
+                    upload = paste0(
+                        "teams <- read.csv('your_parameters.csv', stringsAsFactors = FALSE)\n",
+                        "schedule <- read.csv('your_schedule.csv', stringsAsFactors = FALSE)\n"
                     )
-
+                )
 
                 paste0(
-
+                    "# Reproduce league simulations for the current settings.\n",
+                    "# The simulation helpers are included with the installed pws package.\n",
+                    "library(pws)\n",
+                    "library(dplyr)\n",
+                    "source(system.file('shiny', 'pws_explorer', 'chapters',\n",
+                    "                   'chapter8.R', package = 'pws'))\n\n",
                     "# Data source\n",
-
                     source_text,
-
                     "\n",
-
-                    "# Static model\n",
-
-                    "league_sim(\n",
-
-                    "  df = teams,\n",
-
-                    "  schedule = schedule,\n",
-
-                    "  tau = ",
-
-                    round(
-                        tau_data(),
-                        3
-                    ),
-
-                    "\n",
-
-                    ")\n\n",
-
-                    "# Dynamic model\n",
-
-                    "dynamic_league_sim(\n",
-
-                    "  df = teams,\n",
-
-                    "  schedule = schedule,\n",
-
-                    "  tau = ",
-
-                    round(
-                        tau_data(),
-                        3
-                    ),
-
-                    ",\n",
-
-                    "  sigma = ",
-
-                    input$sigma,
-
-                    "\n",
-
-                    ")"
-
+                    "n_sim <- ", input$n_sim, "L\n",
+                    "seed <- ", input$seed, "L\n",
+                    "tau <- ", format(tau_data(), digits = 15), "\n",
+                    "sigma <- ", format(input$sigma, digits = 15), "\n\n",
+                    "# Static model: repeated season simulations\n",
+                    "set.seed(seed)\n",
+                    "static_positions <- sapply(seq_len(n_sim), function(i) {\n",
+                    "  league_sim(df = teams, schedule = schedule, tau = tau)\n",
+                    "})\n\n",
+                    "# Dynamic model: repeated seasons with evolving team strengths\n",
+                    "set.seed(seed)\n",
+                    "dynamic_positions <- sapply(seq_len(n_sim), function(i) {\n",
+                    "  dynamic_league_sim(df = teams, schedule = schedule,\n",
+                    "                     tau = tau, sigma = sigma)\n",
+                    "})\n\n",
+                    "rownames(static_positions) <- teams$teams\n",
+                    "rownames(dynamic_positions) <- teams$teams"
                 )
 
             })

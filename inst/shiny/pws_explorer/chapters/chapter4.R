@@ -3166,8 +3166,9 @@ chapter4_server <- function(id){
                     "posterior_sd <- sqrt(posterior_var)\n\n",
 
 
-                    "# Posterior density\n\n",
-
+                    "# Evaluate the posterior density on a grid\n\n",
+                    "x <- seq(posterior_mean - 4 * posterior_sd,\n",
+                    "         posterior_mean + 4 * posterior_sd, length.out = 200)\n\n",
                     "dnorm(\n",
 
                     "    x,\n",

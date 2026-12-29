@@ -10,12 +10,11 @@ xGfit(xG_data)
 \item{xG_data}{a list obtained from running xGsim}
 }
 \value{
-List comprising
-model: the fitted model. pars: the parameters used in simulating the data.
-summary: a comparison of true and estimated parameters
+A list with \code{model}, the fitted logistic regression, and \code{summary},
+a data frame comparing the true and estimated coefficients.
 }
 \description{
-Fits an xG model  to data simulated using the xGsim function
+Fits a logistic regression model to data simulated by \code{xGsim()}.
 }
 \examples{
 xG_data <- xGsim()

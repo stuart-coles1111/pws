@@ -2396,30 +2396,12 @@ stats_toolkit_server <- function(id) {
 
                         vals <- toolkit_data()$data
 
-                        shown_vals <- head(
-                            vals,
-                            20
-                        )
-
+                        # Use every entered value; a literal ellipsis is not
+                        # valid R syntax and would not reproduce the analysis.
                         data_code <- paste0(
-
                             "x <- c(",
-
-                            paste(
-                                shown_vals,
-                                collapse = ", "
-                            ),
-
-                            if (
-                                length(vals) > 20
-                            ) {
-                                ", ..."
-                            } else {
-                                ""
-                            },
-
+                            paste(vals, collapse = ", "),
                             ")"
-
                         )
 
                     }
@@ -2435,7 +2417,7 @@ stats_toolkit_server <- function(id) {
 
                         "# Load the mtcars example data",
 
-                        'data <- read.csv("mtcars.csv")',
+                        'data <- read.csv(system.file("extdata", "mtcars.csv", package = "pws"))',
 
                         sep = "\n"
 

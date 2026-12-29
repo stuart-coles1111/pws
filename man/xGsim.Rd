@@ -18,13 +18,13 @@ xGsim(
 )
 }
 \arguments{
-\item{n_data}{Number of events to simulate}
+\item{n_data}{Number of scoring opportunities to simulate}
 
 \item{bodypar}{parameter determining rate of chances with Head/Foot respectively}
 
-\item{distpar}{paramter determining distribution of distances of shots}
+\item{distpar}{Rate parameter for the exponential distribution of shot distances}
 
-\item{anglepar}{paramter determining distribution of angles of shots}
+\item{anglepar}{Shape parameter for the symmetric beta distribution of shot angles}
 
 \item{intercept}{intercept in linear predictor part of model}
 
@@ -34,7 +34,9 @@ xGsim(
 
 \item{body_coeff}{coefficient of body type in linear predictor part of model}
 
-\item{angle_coeff}{coefficient of angle in linear predictor part of model}
+\item{angle_coeff}{Coefficient of the transformed angle in the logistic model}
+
+\item{seed}{Optional random seed for reproducibility}
 }
 \value{
 List comprising

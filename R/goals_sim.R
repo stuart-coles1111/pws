@@ -36,13 +36,5 @@ goals_sim <- function(n_sim = 10000,
     res_df <- res_f %>% table %>% as.data.frame
     colnames(res_df) <- c("Goals", "Frequency")
     res_df$Goals <- as.numeric(levels(res_df$Goals))[res_df$Goals]
-#    res_df$Goals <- factor(
-#        res_df$Goals,
-#        levels = 0:ifelse(
-#            is.null(plot_max),
-#            res_df$Goals %>% as.numeric %>% max,
-#            plot_max
-#        )
-#    )
     list(data = res, table = res_df)
 }

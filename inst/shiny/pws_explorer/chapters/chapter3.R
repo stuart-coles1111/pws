@@ -834,12 +834,16 @@ chapter3_server <- function(id){
 
                 # Dice
                 dice = NULL,
+                dice_seed = NULL,
 
                 # xG
                 xg_data = NULL,
+                xg_seed = NULL,
+                xg_n_data = NULL,
                 xg_model = NULL,
                 xg_plots = NULL,
-                xg_pred = NULL
+                xg_pred = NULL,
+                xg_prediction_inputs = NULL
 
             )
 
@@ -885,10 +889,11 @@ chapter3_server <- function(id){
                         value = new_seed
                     )
 
-                    # Use the new seed for this simulation
+                    # Use and retain the new seed for this simulation.
                     set.seed(
                         new_seed
                     )
+                    state$dice_seed <- new_seed
 
                     state$dice <- pws::dice_mean_series(
 
@@ -1134,11 +1139,13 @@ chapter3_server <- function(id){
                     pars <- true_params()
 
 
-                    # Clear old fitted results
+                    # Clear old fitted results and record the applied settings.
 
                     state$xg_model <- NULL
                     state$xg_pred <- NULL
-
+                    state$xg_prediction_inputs <- NULL
+                    state$xg_seed <- input$seed
+                    state$xg_n_data <- input$n_data
 
                     state$xg_data <- pws::xGsim(
 
@@ -1281,6 +1288,9 @@ chapter3_server <- function(id){
                     )
 
 
+                    state$xg_prediction_inputs <- list(
+                        x = input$x, y = input$y, body = input$body
+                    )
                     state$xg_pred <- pws::xGpred(
 
                         state$xg_model,
@@ -1593,7 +1603,7 @@ chapter3_server <- function(id){
                     }
 
 
-                    used_seed <- input$seed
+                    used_seed <- state$dice_seed
 
                     used_rolls <- max(
                         state$dice$data$Roll,
@@ -1668,7 +1678,7 @@ chapter3_server <- function(id){
                     "shots <- pws::xGsim(\n",
 
                     "  n_data = ",
-                    input$n_data,
+                    state$xg_n_data,
                     ",\n",
 
                     "  bodypar = 0.2,\n",
@@ -1713,7 +1723,7 @@ chapter3_server <- function(id){
                     ",\n",
 
                     "  seed = ",
-                    input$seed,
+                    state$xg_seed,
                     "\n",
 
                     ")\n\n"
@@ -1754,15 +1764,15 @@ chapter3_server <- function(id){
                         "  model,\n",
 
                         "  x = ",
-                        input$x,
+                        state$xg_prediction_inputs$x,
                         ",\n",
 
                         "  y = ",
-                        input$y,
+                        state$xg_prediction_inputs$y,
                         ",\n",
 
                         "  body = \"",
-                        input$body,
+                        state$xg_prediction_inputs$body,
                         "\"\n",
 
                         ")"

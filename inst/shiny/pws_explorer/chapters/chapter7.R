@@ -1569,64 +1569,26 @@ chapter7_server <- function(id){
 
                 if(input$activity == "football"){
 
-                    source_text <- switch(
-
-                        input$football_data_source,
-
-                        current =
-                            paste0(
-                                "teams <- PL25_pars$teams\n",
-                                "tau <- PL25_pars$tau\n"
-                            ),
-
-                        previous =
-                            paste0(
-                                "teams <- PL24_pars$teams\n",
-                                "tau <- PL24_pars$tau\n"
-                            ),
-
-                        upload =
-                            paste0(
-                                "teams <- read.csv(\"your_parameters.csv\")\n",
-                                "tau <- ", input$tau, "\n"
-                            )
-                    )
-
                     paste0(
-
-                        "# Football model\n",
-
-                        source_text,
-
-                        "\n",
-
-                        "home <- \"",
-                        input$team1,
-                        "\"\n",
-
-                        "away <- \"",
-                        input$team2,
-                        "\"\n\n",
-
-                        "mu_home <- exp(\n",
-                        "  tau + alpha_home - beta_away\n",
-                        ")\n\n",
-
-                        "mu_away <- exp(\n",
-                        "  alpha_away - beta_home\n",
-                        ")\n\n",
-
-                        "dpois(0:5, mu_home)\n",
-                        "dpois(0:5, mu_away)\n\n",
-
-                        "# 1/X/2 probabilities\n",
-
-                        "match_win_probs(\n",
+                        "# Football model: parameters currently shown in the controls\n",
+                        "# The values include any manual adjustments.\n",
+                        "alpha_home <- ", format(input$alpha_home, digits = 15), "\n",
+                        "beta_home <- ", format(input$beta_home, digits = 15), "\n",
+                        "alpha_away <- ", format(input$alpha_away, digits = 15), "\n",
+                        "beta_away <- ", format(input$beta_away, digits = 15), "\n",
+                        "tau <- ", format(input$tau, digits = 15), "\n\n",
+                        "mu_home <- exp(tau + alpha_home - beta_away)\n",
+                        "mu_away <- exp(alpha_away - beta_home)\n\n",
+                        "# Probabilities for 0 to 5 goals and a 6+ category\n",
+                        "home_probs <- c(dpois(0:5, mu_home), 1 - ppois(5, mu_home))\n",
+                        "away_probs <- c(dpois(0:5, mu_away), 1 - ppois(5, mu_away))\n",
+                        "score_probabilities <- outer(home_probs, away_probs)\n\n",
+                        "# Match result probabilities, truncating each goal count at 20\n",
+                        "pws::match_win_probs(\n",
                         "  c(alpha_home, beta_home),\n",
                         "  c(alpha_away, beta_away),\n",
-                        "  tau\n",
+                        "  tau, sig = 15\n",
                         ")"
-
                     )
 
                 } else {
@@ -1661,7 +1623,11 @@ chapter7_server <- function(id){
 
                             code,
 
-                            "## Step 1: Simulate outcomes from the Double Dice Game",
+                            "## Step 1: Simulate outcomes from the Two-Dice game",
+                            "",
+                            "# Load the Explorer's model helper functions",
+                            "source(system.file('shiny', 'pws_explorer', 'chapters',",
+                            "                   'chapter7.R', package = 'pws'))",
                             "",
 
                             paste0(

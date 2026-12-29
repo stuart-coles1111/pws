@@ -36,7 +36,4 @@ For book corrections, please include the chapter and page number where
 possible, together with a brief description of the problem.
 
 Corrections are reviewed before being added to this list.
-title: "Corrections"
-output: html_document
-date: "2026-09-23"
----
+

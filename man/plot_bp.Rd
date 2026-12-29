@@ -2,20 +2,24 @@
 % Please edit documentation in R/plot_bp.R
 \name{plot_bp}
 \alias{plot_bp}
-\title{THe Birthday Problem}
+\title{Classic birthday problem}
 \usage{
 plot_bp(nmax = 60, p_target = 0.5)
 }
 \arguments{
-\item{nmax}{upper value for plotting}
+\item{nmax}{Largest group size to consider.}
+
+\item{p_target}{Probability threshold used to determine the required group size.}
 }
 \value{
-graph of probabiltiys for the birthday problem
+A list containing \code{plot} (a ggplot), \code{data} (group sizes and
+probabilities), \code{required_n} (the first group size reaching \code{p_target}),
+and \code{target_probability}.
 }
 \description{
-Probabiltiy calculations for the classical birthday problem
+Calculate the probability that at least two people in a group share a
+birthday, assuming 365 equally likely birthdays and independent people.
 }
 \examples{
-prop._bp()
-
+plot_bp(nmax = 60, p_target = 0.5)
 }

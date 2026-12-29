@@ -1,17 +1,17 @@
-#' THe Birthday Problem
+#' Classic birthday problem
 #'
-#' Probabiltiy calculations for the classical birthday problem
+#' Calculate the probability that at least two people in a group share a
+#' birthday, assuming 365 equally likely birthdays and independent people.
 #'
-#' @param nmax upper value for plotting
-#'
-#' @returns  graph of probabiltiys for the birthday problem
+#' @param nmax Largest group size to consider.
+#' @param p_target Probability threshold used to determine the required group size.
+#' @return A list containing `plot` (a ggplot), `data` (group sizes and
+#'   probabilities), `required_n` (the first group size reaching `p_target`),
+#'   and `target_probability`.
 #' @examples
-#' prop._bp()
-#'
+#' plot_bp(nmax = 60, p_target = 0.5)
 #' @export
 #'
-
-
 plot_bp <- function(nmax = 60, p_target = 0.5){
 
     bp <- function(n) {

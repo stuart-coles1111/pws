@@ -3,7 +3,7 @@ Title: Playing With Statistics
 Version: 0.0.0.9000
 Authors@R: 
     person("Stuart", "Coles", , "stuart.coles1111@gmail.com", role = c("aut", "cre"))
-Description: Description: Tools and data for Playing With Statistics.
+Description: Tools and data for Playing With Statistics.
     Includes match data derived from the engsoccerdata package.
 License: GPL (>= 3)
 Encoding: UTF-8

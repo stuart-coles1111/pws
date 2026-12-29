@@ -116,11 +116,11 @@ chapter1_ui <- function(id){
                 ),
 
                 tags$li(
-                    "The bottom row shows the theoretical probability of each possible number of goals implied by the model and your chosen parameter values."
+                    "The bottom row shows the theoretical probability of each possible number of goals implied by the model. Because conversion probabilities are drawn independently for each chance, this distribution depends on the average conversion probability, but not on the shape parameter."
                 ),
 
                 tags$li(
-                    "After pressing 'Run Simulation', the lower graph will also display the observed proportions from the simulated matches."
+                    "After pressing 'Run simulation', the lower graph will also display the observed proportions from the simulated matches."
                 )
 
             ),
@@ -144,7 +144,7 @@ chapter1_ui <- function(id){
                     ),
 
                     tags$li(
-                        "Which inputs have the strongest influence? Which have the least?"
+                        "Why does changing the shape parameter affect the chance-level probabilities but not the theoretical distribution of total goals?"
                     ),
 
                     tags$li(
@@ -227,7 +227,8 @@ chapter1_ui <- function(id){
                 p(
                     "Changing the average number of opportunities or the average
                  conversion probability changes the distribution of goals.
-                 Different assumptions lead to different predictions."
+                 With independent chance-level probabilities, changing their
+                 variation alone does not change the distribution of total goals."
                 ),
 
                 hr(),
@@ -308,7 +309,8 @@ chapter1_server <- function(id){
                 n_sim = input$n_sim,
                 pois_mean = input$pois_mean,
                 mu = input$mu,
-                phi = input$phi
+                phi = input$phi,
+                seed = input$seed
             ))
 
             # Internally prevent mu and phi from being zero.
@@ -333,13 +335,30 @@ chapter1_server <- function(id){
         # -------------------------------------------------
 
         output$generated_code <- renderText({
+            current <- list(
+                n_sim = input$n_sim,
+                pois_mean = input$pois_mean,
+                mu = input$mu,
+                phi = input$phi,
+                seed = input$seed
+            )
+            previous <- last_run_inputs()
+            same_settings <- !is.null(previous) &&
+                identical(previous$n_sim, current$n_sim) &&
+                identical(previous$pois_mean, current$pois_mean) &&
+                identical(previous$mu, current$mu) &&
+                identical(previous$phi, current$phi)
+            # The displayed seed is advanced after each run; use the seed
+            # from that run when its simulated results are still visible.
+            params <- if (same_settings) previous else current
             paste0(
-                "goals_sim(\n",
-                "  n_sim = ", input$n_sim, ",\n",
-                "  pois_mean = ", input$pois_mean, ",\n",
-                "  mu = ", input$mu, ",\n",
-                "  phi = ", input$phi, ",\n",
-                "  seed = ", input$seed, "\n",
+                if (same_settings) "# Last completed simulation\n" else "# Currently selected settings\n",
+                "pws::goals_sim(\n",
+                "  n_sim = ", params$n_sim, ",\n",
+                "  pois_mean = ", params$pois_mean, ",\n",
+                "  mu = ", max(params$mu, 0.01), ",\n",
+                "  phi = ", max(params$phi, 0.01), ",\n",
+                "  seed = ", params$seed, "\n",
                 ")"
             )
         })

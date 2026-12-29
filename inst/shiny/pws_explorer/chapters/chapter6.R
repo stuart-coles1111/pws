@@ -1057,9 +1057,8 @@ chapter6_server <- function(id) {
                     paste0(
                         "# Classic birthday problem\n\n",
                         "threshold <- ", a$threshold, "\n",
-                        "n <- 1:60\n",
-                        "probability <- sapply(n, bp)\n",
-                        "min(n[probability >= threshold])"
+                        "result <- pws::plot_bp(nmax = 60, p_target = threshold)\n",
+                        "result$required_n"
                     )
                 )
             }

@@ -3,15 +3,16 @@
 #' Simulates xG according to model with specified parameters from a specified number of scoring opportunities
 #'
 #'
-#' @param n_data Number of events to simulate
+#' @param n_data Number of scoring opportunities to simulate
 #' @param bodypar parameter determining rate of chances with Head/Foot respectively
-#' @param distpar paramter determining distribution of distances of shots
-#' @param anglepar paramter determining distribution of angles of shots
+#' @param distpar Rate parameter for the exponential distribution of shot distances
+#' @param anglepar Shape parameter for the symmetric beta distribution of shot angles
 #' @param intercept intercept in linear predictor part of model
 #' @param dist_coeff coefficient of distance in linear predictor part of model
 #' @param dist_body_inter interaction term for body type and distance in linear predictor part of model
 #' @param body_coeff coefficient of body type in linear predictor part of model
-#' @param angle_coeff coefficient of angle in linear predictor part of model
+#' @param angle_coeff Coefficient of the transformed angle in the logistic model
+#' @param seed Optional random seed for reproducibility
 
 #' @returns  List comprising
 #' data: the simulated data
@@ -38,7 +39,7 @@ xGsim <-
             sample(
                 c("Head", "Foot"),
                 n_data,
-                replace = T,
+                replace = TRUE,
                 prob = c(bodypar, 1 - bodypar)
             )
         distance <- rexp(n_data, distpar) %>% round(3)

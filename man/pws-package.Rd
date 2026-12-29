@@ -6,7 +6,7 @@
 \alias{pws-package}
 \title{pws: Playing With Statistics}
 \description{
-Description: Tools and data for Playing With Statistics. Includes match data derived from the engsoccerdata package.
+Tools and data for Playing With Statistics. Includes match data derived from the engsoccerdata package.
 }
 \author{
 \strong{Maintainer}: Stuart Coles \email{stuart.coles1111@gmail.com}

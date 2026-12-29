@@ -1,7 +1,4 @@
-# Module 2 — existing distributions + geometric Target Challenge
-# Self-contained addition. Dependencies are the same as the existing module:
-# shiny, bslib, ggplot2, and the PWS Explorer chapter_page_ui helper.
-# The script registers one namespaced browser game handler.
+# Module 2: standard distributions and the geometric Target Challenge.
 
 PWS2_GEOM_CSS <- "
 .pws2-geom { width:100%; min-width:0; }
@@ -636,8 +633,7 @@ chapter2_ui <- function(id){
         )
     )
 
-    # Define a local Learn panel: the supplied Module 2 code refers to
-    # learn_panel without declaring it inside chapter2_ui().
+    # Learning points for the distributions and Target Challenge.
     learn_panel <- card(
         card_header("Further investigation"),
         tags$ul(
@@ -1080,7 +1076,7 @@ chapter2_server <- function(id){
                             "",
                             "# Normal approximation",
                             paste0(
-                                "dnorm(x, mean = ",
+                                "dnorm(", input$x_bin, ", mean = ",
                                 input$n * input$p,
                                 ", sd = ",
                                 round(
@@ -1117,7 +1113,7 @@ chapter2_server <- function(id){
                             "",
                             "# Normal approximation",
                             paste0(
-                                "dnorm(x, mean = ",
+                                "dnorm(", input$x_pois, ", mean = ",
                                 input$lambda,
                                 ", sd = ",
                                 round(

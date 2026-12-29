@@ -530,6 +530,8 @@ chapter5_server <- function(id) {
 
             # Dice inference
             dice = NULL,
+            dice_seed = NULL,
+            prob_mode_used = NULL,
             p_true_used = NULL,
             p_hat = NULL,
             x = NULL,
@@ -1275,6 +1277,8 @@ chapter5_server <- function(id) {
 
             req(input$seed)
 
+            rv$dice_seed <- input$seed
+            rv$prob_mode_used <- input$prob_mode
             set.seed(input$seed)
 
             if (input$prob_mode == "fixed") {
@@ -1352,6 +1356,8 @@ chapter5_server <- function(id) {
             )
 
             rv$dice <- NULL
+            rv$dice_seed <- NULL
+            rv$prob_mode_used <- NULL
             rv$p_true_used <- NULL
             rv$p_hat <- NULL
             rv$x <- NULL
@@ -1653,7 +1659,10 @@ chapter5_server <- function(id) {
 
                 n_used <- if (!is.null(rv$n)) rv$n else input$n
 
-                probability_code <- if (input$prob_mode == "random") {
+                probability_code <- if (identical(
+                    if (is.null(rv$prob_mode_used)) input$prob_mode else rv$prob_mode_used,
+                    "random"
+                )) {
                     "p_true <- runif(1, 0.05, 0.50)\n"
                 } else {
                     paste0("p_true <- ", p_used, "\n")
@@ -1661,7 +1670,7 @@ chapter5_server <- function(id) {
 
                 code <- paste0(
                     "## One-Dice game\n\n",
-                    "set.seed(", input$seed, ")\n",
+                    "set.seed(", if (is.null(rv$dice_seed)) input$seed else rv$dice_seed, ")\n",
                     probability_code,
                     "dice <- sample(\n",
                     "    1:6, size = ", n_used, ", replace = TRUE,\n",
@@ -1733,14 +1742,18 @@ chapter5_server <- function(id) {
 
             if (identical(reg_state$stage, "explore")) {
 
+                req(input$start_season, input$end_season)
+                chosen <- seasons[
+                    match(input$start_season, seasons):
+                        match(input$end_season, seasons)
+                ]
                 return(
                     paste0(
                         "## Explore the data\n\n",
-                        "data <- subset(\n",
-                        "    pws::PL_points,\n",
-                        "    season >= '", input$start_season, "' &\n",
-                        "    season <= '", input$end_season, "'\n",
-                        ")\n\n",
+                        "data <- subset(pws::PL_points, season %in% c(",
+                        paste(sprintf("'%s'", chosen), collapse = ", "), "))\n",
+                        "data <- data[complete.cases(data[, c('points_half1', ",
+                        "'points_half2')]), , drop = FALSE]\n\n",
                         "plot(\n",
                         "    data$points_half1,\n",
                         "    data$points_half2,\n",
@@ -1751,13 +1764,16 @@ chapter5_server <- function(id) {
                 )
             }
 
+            chosen <- seasons[
+                match(reg_state$start_season, seasons):
+                    match(reg_state$end_season, seasons)
+            ]
             code <- paste0(
                 "## Regression investigation\n\n",
-                "data <- subset(\n",
-                "    pws::PL_points,\n",
-                "    season >= '", reg_state$start_season, "' &\n",
-                "    season <= '", reg_state$end_season, "'\n",
-                ")\n\n",
+                "data <- subset(pws::PL_points, season %in% c(",
+                paste(sprintf("'%s'", chosen), collapse = ", "), "))\n",
+                "data <- data[complete.cases(data[, c('points_half1', ",
+                "'points_half2')]), , drop = FALSE]\n\n",
                 "model <- lm(\n",
                 "    points_half2 ~ points_half1,\n",
                 "    data = data\n",

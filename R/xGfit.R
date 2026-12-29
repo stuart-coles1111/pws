@@ -1,14 +1,13 @@
 #' Fit an xG model to simulated data
 #'
-#' Fits an xG model  to data simulated using the xGsim function
+#' Fits a logistic regression model to data simulated by `xGsim()`.
 #'
 #'
 #' @param xG_data a list obtained from running xGsim
 
 
-#' @returns  List comprising
-#' model: the fitted model. pars: the parameters used in simulating the data.
-#' summary: a comparison of true and estimated parameters
+#' @return A list with `model`, the fitted logistic regression, and `summary`,
+#'   a data frame comparing the true and estimated coefficients.
 #' @examples
 #' xG_data <- xGsim()
 #' xGfit(xG_data)
@@ -20,9 +19,6 @@ xGfit <- function(xG_data) {
         glm(goal ~ body * distance + angle_trans,
             family = binomial,
             data = xG_data$data)
-
-    h <- summary(mod)$cov.unscaled
-    #    se <- h %>% diag %>% sqrt    .... calculates standard errors... not used here
 
     summary_mat <-
         data.frame(pars = xG_data$pars, ests = mod$coefficients)
